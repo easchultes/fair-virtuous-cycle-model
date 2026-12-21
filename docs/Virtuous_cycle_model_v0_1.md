@@ -10,7 +10,7 @@ REPOSITORY: https://github.com/easchultes/fair-virtuous-cycle-model
 SOURCE_SESSION: https://claude.ai/chat/50424baf-2a34-4b68-9830-d281d1adf16c (identifier of the originating chat; access restricted to the author)
 CREATED_AT: P/R117
 DESCRIPTION: Core (pre-registered) model of the virtuous and vicious cycles of Figure 1 in the Scientific Data commentary: translation, equations, analysis and verdict (tasks T0 to T4 of prompt v0.2). Extensions not yet run.
-STATUS: v0.1, core only; paused for the author before extensions (T5).
+STATUS: v0.1, core only; superseded by Virtuous_cycle_model_v0_2.md (21 Dec), kept for the record.
 LICENCE: text CC BY 4.0; code (virtuous_cycle_model.py) Apache 2.0.
 FAIA: AI-assisted (Claude Opus 5.5, Anthropic). Translation, model, code, computation and drafting by the AI under the author's direction; not yet checked by the author.
 -->
