@@ -7,14 +7,14 @@
 # REPOSITORY: https://github.com/easchultes/fair-virtuous-cycle-model
 # CREATED_AT: P/R127
 # DESCRIPTION: Model of the virtuous and vicious cycles in Figure 1 of the Scientific Data commentary
-#   (submitted 14 Nov 2026): pre-registered core plus declared extensions E1, E7 and E3, as recorded in
+#   (submitted 14 Nov 2026): pre-registered core plus declared extensions E1, E7, E3 and E8, as recorded in
 #   Virtuous_cycle_extension_register_v0_1.md. Reproduces the numbers quoted there.
-# VERSION: 0.2 (supersedes 0.1, which held the core only)
+# VERSION: 0.3 (adds E8; 0.2 held core, E1, E7, E3)
 # LICENCE: Apache License 2.0
 # FAIA: AI-assisted (Claude Opus 5.5, Anthropic): translation, code and analysis drafted by the AI under the
 #   author's direction; equations and results to be checked by the author.
 # REQUIREMENTS (tested): python 3.13, numpy==2.5.3, scipy==1.18.1
-# USAGE: python virtuous_cycle_model.py [--section core|e1|e7|e3|all]
+# USAGE: python virtuous_cycle_model.py [--section core|e1|e7|e3|e8|all]
 #
 # Parameters are dimensionless and uncalibrated. Results describe structure, not forecasts.
 #
@@ -27,12 +27,16 @@
 #           q = fb = 0: work without verifiable inputs is not done (S3x)
 #           omega: probability that policy output passes the np-FDO checks (S2: 0.5, assumption)
 #           pout: world-level output filter refusing non-FAIR AI output
+#   E8 (L): adoption of S3 is endogenous and quasi-static: among the share Pmax of AI work that
+#           requires auditability, P = Pmax / (1 + exp(-(v - K)/w)), with value v = 1 and conversion
+#           cost K = K0 (1 - f) / (1 + beta alpha)
 import argparse
 import numpy as np
 from scipy.optimize import brentq
 
 DEF = dict(kappa=3.0, alpha=1.0, A=0.2, K50=2.0, s=0.1, m=1.0, mu=0.05, theta=0.5, nH=4.0, fam="H",
-           lam=0.0, e7=False, P=0.0, q=0, fb=0, omega=1.0, nu=0.5, pout=0.0)
+           lam=0.0, e7=False, P=0.0, q=0, fb=0, omega=1.0, nu=0.5, pout=0.0,
+           e8=False, K0=1.0, beta=1.0, w=0.1, Pmax=0.3)
 POLICIES = {"S1": dict(fb=1, q=0, omega=1.0), "S2": dict(fb=1, q=0, omega=0.5),
             "S3": dict(fb=0, q=1, omega=1.0), "S3x": dict(fb=0, q=0, omega=1.0)}
 
@@ -68,6 +72,16 @@ def resp(z, p):
     return z ** n * (1 + th ** n) / (z ** n + th ** n)
 
 
+def conversion_cost(f, p):
+    """E8: conversion cost per unit of strict AI work, relative to its value v = 1."""
+    return p["K0"] * (1 - f) / (1 + p["beta"] * p["alpha"])
+
+
+def adoption(f, p):
+    """E8: share of AI work under strict use with conversion (S3)."""
+    return p["Pmax"] / (1 + np.exp(-(1.0 - conversion_cost(f, p)) / p["w"]))
+
+
 def flows(f, p):
     """Verifiable (Y) and unverifiable (N) AI output entering the record, and conversion transfer T (S -> F)."""
     M = p["alpha"] if p["e7"] else p["m"]
@@ -75,6 +89,8 @@ def flows(f, p):
     y1 = A * resp(f, p)                              # per unit of unfiltered AI work (core)
     n1 = (1 - p["lam"] * A) * resp(1 - f, p)         # core; E1 when lam > 0
     P, q, fb, w = p["P"], p["q"], p["fb"], p["omega"]
+    if p["e8"]:
+        P = adoption(f, p)
     Y = M * ((1 - P) * y1 + P * (f * w + (1 - f) * (q * w + (1 - q) * fb * y1)))
     N = M * ((1 - P) * n1 + P * (f * (1 - w) + (1 - f) * (q * (1 - w) + (1 - q) * fb * n1)))
     N *= (1 - p["pout"])
@@ -177,10 +193,24 @@ def section_e3():
               {nu: crit_share(dict(e7=True, lam=1.0, alpha=al, A=0.2, nu=nu, **POLICIES['S3'])) for nu in (0.0, 0.1, 0.25, 0.5, 1.0)})
 
 
+def section_e8():
+    print("E8 (base E1 lam = 1 + E7 + S3, A = 0.2): adoption of strict use set by value against conversion cost")
+    b = dict(e7=True, lam=1.0, e8=True, A=0.2, **POLICIES["S3"])
+    for al, K0 in ((1, 0.5), (1, 2), (4, 2), (4, 6), (1, 10)):
+        q = P_(**b, alpha=al, K0=K0)
+        print(f"  alpha = {al}, K0/v = {K0}: K(0)/v = {conversion_cost(0, q):.2f}, equilibria: {fmt(fixed_points(q, 401))}")
+    for w in (0.02, 0.1, 0.3):
+        lim = []
+        for al in (4.0, 8.0):
+            ks = [K0 for K0 in np.linspace(1, 30, 146) if from_today(P_(**b, alpha=al, K0=K0, w=w)) > 0.5]
+            lim.append(round(max(ks) / (1 + al), 2) if ks else None)
+        print(f"  spread w = {w}: largest K(0)/v that tips from f = 0.02 at alpha = 4, 8: {lim}")
+
+
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--section", default="all", choices=["core", "e1", "e7", "e3", "all"])
+    ap = argparse.ArgumentParser(); ap.add_argument("--section", default="all", choices=["core", "e1", "e7", "e3", "e8", "all"])
     a = ap.parse_args()
-    for name, fn in (("core", section_core), ("e1", section_e1), ("e7", section_e7), ("e3", section_e3)):
+    for name, fn in (("core", section_core), ("e1", section_e1), ("e7", section_e7), ("e3", section_e3), ("e8", section_e8)):
         if a.section in (name, "all"):
             fn()
 
