@@ -9,12 +9,12 @@
 # DESCRIPTION: Model of the virtuous and vicious cycles in Figure 1 of the Scientific Data commentary
 #   (submitted 14 Nov 2026): pre-registered core plus declared extensions E1, E7, E3, E8 and E6, as recorded in
 #   Virtuous_cycle_extension_register_v0_1.md. Reproduces the numbers quoted there.
-# VERSION: 0.4 (adds E6; 0.3 added E8; 0.2 held core, E1, E7, E3)
+# VERSION: 0.5 (adds sensitivity and ablation; 0.4 added E6; 0.3 added E8; 0.2 held core, E1, E7, E3)
 # LICENCE: Apache License 2.0
 # FAIA: AI-assisted (Claude Opus 5.5, Anthropic): translation, code and analysis drafted by the AI under the
 #   author's direction; equations and results to be checked by the author.
 # REQUIREMENTS (tested): python 3.13, numpy==2.5.3, scipy==1.18.1
-# USAGE: python virtuous_cycle_model.py [--section core|e1|e7|e3|e8|e6|all]
+# USAGE: python virtuous_cycle_model.py [--section core|e1|e7|e3|e8|e6|sensitivity|all]
 #
 # Parameters are dimensionless and uncalibrated. Results describe structure, not forecasts.
 #
@@ -268,10 +268,39 @@ def section_e6():
         print(f"    K(0)/v = {K0v}: full strength {min_push(K0v)}, half strength {min_push(K0v, 0.5)}")
 
 
+COMBINED = dict(e7=True, lam=1.0, e8=True, Pmax=0.3, w=0.1, nu=0.5, **POLICIES["S3"])
+REFERENCES = {"near boundary": dict(alpha=2.0, K0=3.0), "easier": dict(alpha=4.0, K0=2.0)}
+
+
+def a_star(ref, **kw):
+    """Least agreement (0.01 grid) for which the combined model tips from f = 0.02; None if it never does."""
+    for A in np.linspace(0, 1, 101):
+        if from_today(P_(**{**COMBINED, **ref, **kw, "A": A})) > 0.5:
+            return round(float(A), 2)
+    return None
+
+
+def section_sensitivity():
+    print("SENSITIVITY AND ABLATION of the combined model (core + E1 + E7 + E3/S3 + E8): least agreement A* that tips")
+    ref = REFERENCES["near boundary"]
+    print(f"  reference {ref}: A* = {a_star(ref)}")
+    for k, lo, hi in (("kappa", 3 / 10**0.5, 3 * 10**0.5), ("K50", 2 / 10**0.5, 2 * 10**0.5), ("s", 0.1 / 10**0.5, 0.1 * 10**0.5),
+                      ("mu", 0.05 / 10**0.5, 0.05 * 10**0.5), ("alpha", 2 / 10**0.5, 2 * 10**0.5), ("K0", 3 / 10**0.5, 3 * 10**0.5),
+                      ("w", 0.1 / 10**0.5, 0.1 * 10**0.5), ("nu", 0.5 / 10**0.5, 0.5 * 10**0.5), ("theta", 0.25, 0.75),
+                      ("nH", 2.0, 8.0), ("Pmax", 0.1, 0.9), ("lam", 0.5, 1.0)):
+        print(f"    {k:6s}: {lo:.3g} -> {a_star(ref, **{k: lo})} | {hi:.3g} -> {a_star(ref, **{k: hi})}")
+    ablations = {"full combined": {}, "without E1": dict(lam=0.0), "without E7": dict(e7=False, m=1.0),
+                 "E8 off (share fixed at Pmax)": dict(e8=False, P=0.3), "without E3 and E8": dict(e8=False, P=0.0),
+                 "without R1 closure": dict(kappa=0.0), "without retrospective stewardship": dict(s=0.0),
+                 "without withdrawal": dict(mu=0.0), "linear responses": dict(fam="L"), "saturating responses": dict(fam="M")}
+    for name, ref in REFERENCES.items():
+        print(f"  ablation at the {name} reference {ref}:", {k: a_star(ref, **v) for k, v in ablations.items()})
+
+
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--section", default="all", choices=["core", "e1", "e7", "e3", "e8", "e6", "all"])
+    ap = argparse.ArgumentParser(); ap.add_argument("--section", default="all", choices=["core", "e1", "e7", "e3", "e8", "e6", "sensitivity", "all"])
     a = ap.parse_args()
-    for name, fn in (("core", section_core), ("e1", section_e1), ("e7", section_e7), ("e3", section_e3), ("e8", section_e8), ("e6", section_e6)):
+    for name, fn in (("core", section_core), ("e1", section_e1), ("e7", section_e7), ("e3", section_e3), ("e8", section_e8), ("e6", section_e6), ("sensitivity", section_sensitivity)):
         if a.section in (name, "all"):
             fn()
 
