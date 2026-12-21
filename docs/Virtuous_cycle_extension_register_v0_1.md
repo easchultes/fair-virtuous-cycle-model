@@ -7,6 +7,7 @@ AUTHOR: Erik Schultes (ORCID: 0000-0001-8888-635X)
 SESSION: Making MAC FAIR/Article - NSD
 DATE: 2026-12-20
 REPOSITORY: https://github.com/easchultes/fair-virtuous-cycle-model
+SOURCE_SESSION: https://claude.ai/chat/50424baf-2a34-4b68-9830-d281d1adf16c (identifier of the originating chat; access restricted to the author)
 CREATED_AT: P/R122
 DESCRIPTION: Register of declared extensions to the core model of Figure 1 (virtuous and vicious cycles), the scenario ladder for a later white paper, and decisions taken; one row per extension, updated as each is run.
 STATUS: v0.4 (21 Dec); core, E1, E7, E3 and E8 run (figures vc_fig4 to vc_fig6); definition of f adopted; E9 and E10 candidates; E6 next.

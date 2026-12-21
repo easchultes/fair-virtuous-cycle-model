@@ -21,7 +21,7 @@ The model asks which parameters move the threshold between a slop-dominated stat
 2. **Declared extensions.** Extensions are added one at a time. Each is tagged by source (submitted, internal analysis, revision draft, later, assumption) and recorded with what it changed.
 3. **Traceability.** Every model element is traced to a node, link or sentence of the manuscript, or marked as an assumption.
 
-The design is set out in `docs/Prompt_virtuous_cycle_model_v0_2.md`, written before the model was built.
+The design is set out in `docs/Preregistration_virtuous_cycle_model_v0_2.md`, written before the model was built. Its first public timestamp is this repository's initial commit, made after the core results existed; the document states this. The structure it pre-registers (Figure 1 and text of the manuscript) carries the earlier, external timestamp of the manuscript submission.
 
 ## Contents
 
@@ -31,7 +31,7 @@ The design is set out in `docs/Prompt_virtuous_cycle_model_v0_2.md`, written bef
 | `docs/Virtuous_cycle_model_v0_1.md` | Note on the core model: translation, equations, results and verdict |
 | `docs/Virtuous_cycle_extension_register_v0_1.md` | Register of extensions, scenario ladder and decisions |
 | `docs/virtuous_cycle_traceability_v0_1.json` | Traceability table for the core model, machine-readable |
-| `docs/Prompt_virtuous_cycle_model_v0_2.md` | Design of the study (pre-registration) |
+| `docs/Preregistration_virtuous_cycle_model_v0_2.md` | Design of the study (pre-registration; see its header for status) |
 | `figures/` | Figures referred to in the note and the register |
 
 ## Reproduce

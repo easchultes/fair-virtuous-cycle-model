@@ -7,6 +7,9 @@ AUTHOR: Erik Schultes (ORCID: 0000-0001-8888-635X)
 SESSION: Making MAC FAIR/Article - NSD
 DATE: 2026-12-20
 REPOSITORY: https://github.com/easchultes/fair-virtuous-cycle-model
+SOURCE_SESSION: https://claude.ai/chat/50424baf-2a34-4b68-9830-d281d1adf16c (identifier of the originating chat; access restricted to the author)
+DOCUMENT_TYPE: pre-registration (study design), formerly the drafting prompt Prompt_virtuous_cycle_model_v0_2.md
+REGISTRATION_STATUS: written 2026-12-20, before any model was built, and held in the author's project; first public timestamp is this repository's initial commit (6a890b6, 2026-12-21), made after the core results existed. It is therefore a declared design, not an independently time-stamped pre-registration. The structure it pre-registers (Figure 1 and text) carries the earlier, external timestamp of the manuscript submission (2026-11-14).
 CREATED_AT: P/R115
 DESCRIPTION: Prompt v0.2 for a minimal dynamical model of the virtuous and vicious cycles in the Scientific Data commentary: a pre-registered core from the submitted Figure 1 and text, then declared extensions one at a time, with a traceability table throughout.
 STATUS: v0.2; supersedes Prompt_virtuous_cycle_model_v0_1.md (2026-12-18).
