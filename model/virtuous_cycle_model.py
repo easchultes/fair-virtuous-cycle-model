@@ -7,14 +7,14 @@
 # REPOSITORY: https://github.com/easchultes/fair-virtuous-cycle-model
 # CREATED_AT: P/R127
 # DESCRIPTION: Model of the virtuous and vicious cycles in Figure 1 of the Scientific Data commentary
-#   (submitted 14 Nov 2026): pre-registered core plus declared extensions E1, E7, E3 and E8, as recorded in
+#   (submitted 14 Nov 2026): pre-registered core plus declared extensions E1, E7, E3, E8 and E6, as recorded in
 #   Virtuous_cycle_extension_register_v0_1.md. Reproduces the numbers quoted there.
-# VERSION: 0.3 (adds E8; 0.2 held core, E1, E7, E3)
+# VERSION: 0.4 (adds E6; 0.3 added E8; 0.2 held core, E1, E7, E3)
 # LICENCE: Apache License 2.0
 # FAIA: AI-assisted (Claude Opus 5.5, Anthropic): translation, code and analysis drafted by the AI under the
 #   author's direction; equations and results to be checked by the author.
 # REQUIREMENTS (tested): python 3.13, numpy==2.5.3, scipy==1.18.1
-# USAGE: python virtuous_cycle_model.py [--section core|e1|e7|e3|e8|all]
+# USAGE: python virtuous_cycle_model.py [--section core|e1|e7|e3|e8|e6|all]
 #
 # Parameters are dimensionless and uncalibrated. Results describe structure, not forecasts.
 #
@@ -30,8 +30,14 @@
 #   E8 (L): adoption of S3 is endogenous and quasi-static: among the share Pmax of AI work that
 #           requires auditability, P = Pmax / (1 + exp(-(v - K)/w)), with value v = 1 and conversion
 #           cost K = K0 (1 - f) / (1 + beta alpha)
+#   E6 (L): two coupled communities: R (regulated, all AI work under S3 from the start) and W (world,
+#           unfiltered); R draws a share x of its inputs from W, W a share y of its use from R;
+#           converted outside documents become FDOs in W's record (shared) or private copies in R;
+#           sigma is R's share of total production. Also: a time-limited push (adoption held at Pmax,
+#           conversion free) in a single world with E8 adoption
 import argparse
 import numpy as np
+from scipy.integrate import solve_ivp
 from scipy.optimize import brentq
 
 DEF = dict(kappa=3.0, alpha=1.0, A=0.2, K50=2.0, s=0.1, m=1.0, mu=0.05, theta=0.5, nH=4.0, fam="H",
@@ -207,10 +213,65 @@ def section_e8():
         print(f"  spread w = {w}: largest K(0)/v that tips from f = 0.02 at alpha = 4, 8: {lim}")
 
 
+def rhs_two(t, z, pR, pW, x, y, shared, sigma):
+    """E6: four-variable system (f_R, u_R, f_W, u_W)."""
+    fR, uR, fW, uW = z
+    fR = min(max(fR, 0), 1); fW = min(max(fW, 0), 1)
+    feR = (1 - x) * fR + x * fW; feW = (1 - y) * fW + y * fR
+    aR = adopt(feR, pR); YR, NR, TR = flows(feR, pR)
+    aW = adopt(feW, pW); YW, NW, TW = flows(feW, pW)
+    priv = 0.0 if shared else 1.0
+    IR = priv * x * TR
+    dfR = ((aR - fR) + YR * (1 - fR) - NR * fR + (1 - x) * TR + IR * (1 - fR)) / uR + pR["s"] * aR * (1 - fR) - pR["mu"] * fR * (1 - fR)
+    duR = 1 + YR + NR + IR - uR - pR["mu"] * fR * uR
+    TWext = (1 - priv) * x * TR * sigma / (1 - sigma)
+    dfW = ((aW - fW) + YW * (1 - fW) - NW * fW + TW + TWext) / uW + pW["s"] * aW * (1 - fW) - pW["mu"] * fW * (1 - fW)
+    duW = 1 + YW + NW - uW - pW["mu"] * fW * uW
+    return [dfR, duR, dfW, duW]
+
+
+def run_two(x, y, shared, sigma=0.1, alpha=4.0, A=0.2, T=80):
+    base = dict(e7=True, lam=1.0, alpha=alpha, A=A)
+    pR = P_(**base, P=1.0, **POLICIES["S3"]); pW = P_(**base)
+    s = solve_ivp(rhs_two, (0, T), [0.02, 1.0, 0.02, 1.0], args=(pR, pW, x, y, shared, sigma), rtol=1e-7, atol=1e-9)
+    return s.y[0, -1], s.y[2, -1]
+
+
+def min_push(K0v, strength=1.0, alpha=4.0, A=0.2, Pmax=0.3):
+    pe = P_(e7=True, lam=1.0, alpha=alpha, A=A, e8=True, K0=K0v * (1 + alpha), Pmax=Pmax, **POLICIES["S3"])
+    pp = dict(pe); pp["e8"] = False; pp["P"] = strength * Pmax
+
+    def end(Tp):
+        s = solve_ivp(lambda t, z: list(rhs(np.array(z), pp if t < Tp else pe)), (0, 150), [0.02, 1.0],
+                      rtol=1e-7, atol=1e-9, max_step=0.25)
+        return s.y[0, -1]
+    if end(0) > 0.5:
+        return 0.0
+    for Tp in np.arange(0.25, 40.01, 0.25):
+        if end(Tp) > 0.5:
+            return round(Tp, 2)
+    return None
+
+
+def section_e6():
+    print("E6 (alpha = 4, A = 0.2; R = 10% of production): final shares from f = 0.02 in both communities")
+    for x in (0.0, 0.5, 0.9, 1.0):
+        a = run_two(x, 0.0, False); b = run_two(x, 0.0, True)
+        print(f"  y = 0, x = {x}: private fR = {a[0]:.3f}, fW = {a[1]:.3f} | shared fR = {b[0]:.3f}, fW = {b[1]:.3f}")
+    for sigma in (0.05, 0.1, 0.2, 0.3):
+        crit = {}
+        for shared in (True, False):
+            crit["shared" if shared else "private"] = next((round(y, 2) for y in np.linspace(0, 1, 101) if run_two(0.7, y, shared, sigma=sigma)[1] > 0.5), None)
+        print(f"  sigma = {sigma}: critical y (x = 0.7) {crit}")
+    print("  time-limited push (single world, E8, Pmax 0.3): minimal duration in turnover times")
+    for K0v in (1.6, 2.0, 3.0, 4.0, 6.0):
+        print(f"    K(0)/v = {K0v}: full strength {min_push(K0v)}, half strength {min_push(K0v, 0.5)}")
+
+
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--section", default="all", choices=["core", "e1", "e7", "e3", "e8", "all"])
+    ap = argparse.ArgumentParser(); ap.add_argument("--section", default="all", choices=["core", "e1", "e7", "e3", "e8", "e6", "all"])
     a = ap.parse_args()
-    for name, fn in (("core", section_core), ("e1", section_e1), ("e7", section_e7), ("e3", section_e3), ("e8", section_e8)):
+    for name, fn in (("core", section_core), ("e1", section_e1), ("e7", section_e7), ("e3", section_e3), ("e8", section_e8), ("e6", section_e6)):
         if a.section in (name, "all"):
             fn()
 
