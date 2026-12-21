@@ -29,6 +29,7 @@ The design is set out in `docs/Preregistration_virtuous_cycle_model_v0_2.md`, wr
 |---|---|
 | `model/virtuous_cycle_model.py` | Model: core plus extensions E1, E7 and E3. Reproduces the numbers in the register |
 | `docs/Virtuous_cycle_model_v0_2.md` | Consolidated note: core, extensions, combined model, what the results support (v0.1, core only, kept) |
+| `docs/Virtuous_cycle_model_explainer_v0_1.md` | Guide for readers new to the model: concepts, how to read the results, what they do and do not support |
 | `docs/Virtuous_cycle_extension_register_v0_1.md` | Register of extensions, scenario ladder and decisions |
 | `docs/virtuous_cycle_traceability_v0_1.json` | Traceability table for the core model, machine-readable |
 | `docs/Preregistration_virtuous_cycle_model_v0_2.md` | Design of the study (pre-registration; see its header for status) |
