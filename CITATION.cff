@@ -1,0 +1,24 @@
+# SPDX-FileCopyrightText: 2026 Erik Schultes
+# SPDX-License-Identifier: CC-BY-4.0
+cff-version: 1.2.0
+message: "If you use this model or its results, please cite it as below."
+title: "A minimal model of the virtuous and vicious cycles of FAIR data and AI"
+abstract: >-
+  Minimal dynamical model of the reinforcing loops between FAIR data stewardship and AI
+  (stewardship adoption trap, AI slop, FAIR AI), built from a pre-registered causal loop
+  diagram and extended one declared step at a time. Dimensionless and uncalibrated.
+authors:
+  - family-names: Schultes
+    given-names: Erik
+    orcid: "https://orcid.org/0000-0001-8888-635X"
+repository-code: "https://github.com/easchultes/fair-virtuous-cycle-model"
+license:
+  - Apache-2.0
+  - CC-BY-4.0
+keywords:
+  - FAIR principles
+  - FAIR Digital Objects
+  - artificial intelligence
+  - causal loop diagram
+  - bistability
+  - data stewardship

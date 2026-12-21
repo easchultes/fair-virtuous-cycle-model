@@ -1,0 +1,189 @@
+#!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Erik Schultes
+# SPDX-License-Identifier: Apache-2.0
+# AUTHOR: Erik Schultes (ORCID: 0000-0001-8888-635X)
+# SESSION: Making MAC FAIR/Article - NSD
+# DATE: 2026-12-21
+# REPOSITORY: https://github.com/easchultes/fair-virtuous-cycle-model
+# CREATED_AT: P/R127
+# DESCRIPTION: Model of the virtuous and vicious cycles in Figure 1 of the Scientific Data commentary
+#   (submitted 14 Nov 2026): pre-registered core plus declared extensions E1, E7 and E3, as recorded in
+#   Virtuous_cycle_extension_register_v0_1.md. Reproduces the numbers quoted there.
+# VERSION: 0.2 (supersedes 0.1, which held the core only)
+# LICENCE: Apache License 2.0
+# FAIA: AI-assisted (Claude Opus 5.5, Anthropic): translation, code and analysis drafted by the AI under the
+#   author's direction; equations and results to be checked by the author.
+# REQUIREMENTS (tested): python 3.13, numpy==2.5.3, scipy==1.18.1
+# USAGE: python virtuous_cycle_model.py [--section core|e1|e7|e3|all]
+#
+# Parameters are dimensionless and uncalibrated. Results describe structure, not forecasts.
+#
+# Extensions (tags: P submitted, I internal analysis, R revision draft, L later, A assumption)
+#   E1 (R): agreement reduces non-FAIR AI output: n = M (1 - lam A) r(1 - f)
+#   E7 (I): AI output volume set by AI capability: M = alpha (else M = m)
+#   E3 (L): a share P of AI work follows an admission policy:
+#           fb = 1: fall back to unfiltered work where verifiable inputs are missing (S1, S2)
+#           q  = 1: convert missing inputs (S3); nu records per unit of work enter the shared record
+#           q = fb = 0: work without verifiable inputs is not done (S3x)
+#           omega: probability that policy output passes the np-FDO checks (S2: 0.5, assumption)
+#           pout: world-level output filter refusing non-FAIR AI output
+import argparse
+import numpy as np
+from scipy.optimize import brentq
+
+DEF = dict(kappa=3.0, alpha=1.0, A=0.2, K50=2.0, s=0.1, m=1.0, mu=0.05, theta=0.5, nH=4.0, fam="H",
+           lam=0.0, e7=False, P=0.0, q=0, fb=0, omega=1.0, nu=0.5, pout=0.0)
+POLICIES = {"S1": dict(fb=1, q=0, omega=1.0), "S2": dict(fb=1, q=0, omega=0.5),
+            "S3": dict(fb=0, q=1, omega=1.0), "S3x": dict(fb=0, q=0, omega=1.0)}
+
+
+def P_(**kw):
+    d = dict(DEF); d.update(kw); return d
+
+
+def cost(f, p):
+    return (1.0 + p["kappa"] * (1 - f)) / (1.0 + p["alpha"] * p["A"])
+
+
+def psi(K, p):
+    x = K / p["K50"]
+    if p["fam"] == "L":
+        return np.clip(1 - x / 2, 0, 1)
+    if p["fam"] == "M":
+        return 1 / (1 + x)
+    return 1 / (1 + x ** p["nH"])
+
+
+def adopt(f, p):
+    return 0.5 * (1 + p["A"]) * psi(cost(f, p), p)
+
+
+def resp(z, p):
+    th = p["theta"]
+    if p["fam"] == "L":
+        return z
+    if p["fam"] == "M":
+        return z * (1 + th) / (z + th)
+    n = p["nH"]
+    return z ** n * (1 + th ** n) / (z ** n + th ** n)
+
+
+def flows(f, p):
+    """Verifiable (Y) and unverifiable (N) AI output entering the record, and conversion transfer T (S -> F)."""
+    M = p["alpha"] if p["e7"] else p["m"]
+    A = p["A"]
+    y1 = A * resp(f, p)                              # per unit of unfiltered AI work (core)
+    n1 = (1 - p["lam"] * A) * resp(1 - f, p)         # core; E1 when lam > 0
+    P, q, fb, w = p["P"], p["q"], p["fb"], p["omega"]
+    Y = M * ((1 - P) * y1 + P * (f * w + (1 - f) * (q * w + (1 - q) * fb * y1)))
+    N = M * ((1 - P) * n1 + P * (f * (1 - w) + (1 - f) * (q * (1 - w) + (1 - q) * fb * n1)))
+    N *= (1 - p["pout"])
+    T = p["nu"] * M * P * q * (1 - f)
+    return Y, N, T
+
+
+def rhs(x, p):
+    f, u = x
+    a = adopt(f, p); Y, N, T = flows(f, p)
+    return np.array([((a - f) + Y * (1 - f) - N * f + T) / u + p["s"] * a * (1 - f) - p["mu"] * f * (1 - f),
+                     1 + Y + N - u - p["mu"] * f * u])
+
+
+def G(f, p):
+    Y, N, T = flows(f, p)
+    return rhs([f, (1 + Y + N) / (1 + p["mu"] * f)], p)[0]
+
+
+def fixed_points(p, Ng=801):
+    fs = np.linspace(0, 1, Ng); g = np.array([G(f, p) for f in fs]); roots = []
+    for i in range(Ng - 1):
+        if g[i] == 0:
+            roots.append(fs[i])
+        elif g[i] * g[i + 1] < 0:
+            roots.append(brentq(G, fs[i], fs[i + 1], args=(p,)))
+    if g[-1] == 0:
+        roots.append(1.0)
+    out = []
+    for f in roots:
+        Y, N, T = flows(f, p); x = np.array([f, (1 + Y + N) / (1 + p["mu"] * f)]); J = np.zeros((2, 2))
+        for j in range(2):
+            e = np.zeros(2); e[j] = 1e-6
+            J[:, j] = (rhs(x + e, p) - rhs(x - e, p)) / 2e-6
+        out.append((f, bool(np.all(np.linalg.eigvals(J).real < 0))))
+    return out
+
+
+def regime(p, Ng=801):
+    st = [f for f, s in fixed_points(p, Ng) if s]
+    return 1 if len(st) >= 2 else (2 if st[0] > 0.5 else 0)   # 0 slop only, 1 bistable, 2 verifiable only
+
+
+def fmt(fp):
+    return ", ".join(f"{f:.3f}{'' if s else ' (threshold)'}" for f, s in fp)
+
+
+def windows(base, As):
+    R = np.array([regime(P_(A=A, **base)) for A in As]); b = As[R == 1]; h = As[R == 2]
+    return ([round(b.min(), 2), round(b.max(), 2)] if len(b) else None), (round(h.min(), 2) if len(h) else None)
+
+
+def section_core():
+    print("CORE (sigmoidal family): equilibria")
+    for m in (1.0, 4.0):
+        for A in (0.0, 0.3, 0.6, 0.9, 1.0):
+            print(f"  m = {m:g}, A = {A:.1f}: {fmt(fixed_points(P_(m=m, A=A), 1201))}")
+
+
+def section_e1():
+    print("E1: bistable range of A and start of verifiable-only, by lam and m")
+    As = np.linspace(0, 1, 101)
+    for lam in (0.0, 0.5, 1.0):
+        for m in (1.0, 4.0):
+            print(f"  lam = {lam}, m = {m:g}: bistable {windows(dict(lam=lam, m=m), As)[0]}, verifiable-only from {windows(dict(lam=lam, m=m), As)[1]}")
+        print(f"    m = 4, A = 0.6: {fmt(fixed_points(P_(lam=lam, m=4.0, A=0.6), 1201))}")
+
+
+def section_e7():
+    print("E7 (M = alpha): least A for a verifiable-only outcome, by alpha")
+    Af = np.linspace(0, 1, 201)
+    for lam in (0.0, 1.0):
+        row = {}
+        for al in (0.5, 1.0, 2.0, 5.0, 10.0, 20.0):
+            R = np.array([regime(P_(e7=True, lam=lam, alpha=al, A=A)) for A in Af])
+            row[al] = round(Af[R == 2].min(), 3) if (R == 2).any() else None
+        print(f"  lam = {lam}: {row}")
+
+
+def from_today(p):
+    return min(f for f, s in fixed_points(p, 401) if s)
+
+
+def crit_share(base, key="P"):
+    for x in np.linspace(0, 1, 101):
+        if from_today(P_(**{**base, key: x})) > 0.5:
+            return round(x, 2)
+    return None
+
+
+def section_e3():
+    print("E3 (base E1 lam = 1 + E7): critical share P that tips the system from f = 0.02")
+    for al in (1.0, 4.0):
+        for A in (0.0, 0.2, 0.4):
+            base = dict(e7=True, lam=1.0, alpha=al, A=A)
+            print(f"  alpha = {al:g}, A = {A}:", {k: crit_share({**base, **v}) for k, v in POLICIES.items()},
+                  "| output filter alone:", crit_share(base, key="pout"))
+    for al in (4.0, 1.0):
+        print(f"  S3, alpha = {al:g}, A = 0.2, by nu:",
+              {nu: crit_share(dict(e7=True, lam=1.0, alpha=al, A=0.2, nu=nu, **POLICIES['S3'])) for nu in (0.0, 0.1, 0.25, 0.5, 1.0)})
+
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument("--section", default="all", choices=["core", "e1", "e7", "e3", "all"])
+    a = ap.parse_args()
+    for name, fn in (("core", section_core), ("e1", section_e1), ("e7", section_e7), ("e3", section_e3)):
+        if a.section in (name, "all"):
+            fn()
+
+
+if __name__ == "__main__":
+    main()
