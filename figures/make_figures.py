@@ -6,7 +6,7 @@
 # SESSION: Making MAC FAIR/Article - NSD
 # REPOSITORY: https://github.com/easchultes/fair-virtuous-cycle-model
 # CREATED_AT: P/R138
-# DESCRIPTION: Regenerates every figure in figures/ from model/virtuous_cycle_model.py, with plain matplotlib.
+# DESCRIPTION: Regenerates every figure in figures/ (nine) from model/virtuous_cycle_model.py, with plain matplotlib.
 # FAIA: AI-assisted (Claude Opus 5.5, Anthropic), under the author's direction.
 # REQUIREMENTS (tested): python 3.13, numpy==2.5.3, scipy==1.18.1, matplotlib==3.11.2
 # USAGE: python figures/make_figures.py [--only 1 2 ...]     (about three minutes for all eight)
@@ -212,7 +212,30 @@ def fig8():
     letter(axs[0], "a", -0.62); letter(axs[1], "b", -0.55); fig.tight_layout(); save(fig, "vc_fig8_sensitivity_ablation.png")
 
 
-FIGS = {1: fig1, 2: fig2, 3: fig3, 4: fig4, 5: fig5, 6: fig6, 7: fig7, 8: fig8}
+def fig9():
+    """E2: balancing loops; core (m = 4) equilibria against agreement, without and with each loop."""
+    As = np.linspace(0, 1, 101)
+    cases = [("B1: regulation", "B1", (0.25, 0.5)), ("B2: stewardship market", "B2", (0.1, 0.3)), ("B3: capacity limit", "B3", (1.0, 3.0))]
+    cols = ("#999999", "#6D8FB8", "#1F3F66")
+    fig, axs = plt.subplots(1, 3, figsize=(7.2, 2.9), sharey=True)
+    for ax, (title, key, vals), L in zip(axs, cases, "abc"):
+        for v, col in zip((0.0,) + vals, cols):
+            pts = [(A, f, s) for A in As for f, s in vcm.fixed_points(vcm.P_(m=4.0, A=A, **{key: v}), 801)]
+            st = np.array([(A, f) for A, f, s in pts if s]); un = [(A, f) for A, f, s in pts if not s]
+            ax.scatter(st[:, 0], st[:, 1], s=2, color=col)
+            if un:
+                un = np.array(un); ax.scatter(un[:, 0], un[:, 1], s=0.6, color=col, alpha=0.5)
+        ax.set_xlabel("Agreement A"); ax.set_title(f"{title} ({vals[0]:g}, {vals[1]:g})"); ax.set_ylim(-0.03, 1.03)
+        letter(ax, L, -0.25 if L == "a" else -0.12)
+    axs[0].set_ylabel("Equilibrium verifiable share f")
+    fig.legend(handles=[plt.Line2D([], [], ls="", marker="o", color=c, label=l) for c, l in
+                        zip(cols, ["no balancing loop", "weaker loop", "stronger loop"])] +
+               [plt.Line2D([], [], ls="", marker=".", color="#555555", alpha=0.5, label="faint: thresholds")],
+               loc="lower center", ncol=4, bbox_to_anchor=(0.5, -0.02))
+    fig.tight_layout(rect=(0, 0.08, 1, 1)); save(fig, "vc_fig9_E2_balancing.png")
+
+
+FIGS = {1: fig1, 2: fig2, 3: fig3, 4: fig4, 5: fig5, 6: fig6, 7: fig7, 8: fig8, 9: fig9}
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("--only", nargs="*", type=int, default=list(FIGS))

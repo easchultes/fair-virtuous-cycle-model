@@ -47,6 +47,7 @@ Line numbers refer to `model/virtuous_cycle_model.py` at commit e9d05a9. Source 
 | A7 | AI output (R2, R3, E1) | 95 to 96 | Per unit of unfiltered AI work: FAIR output y₁ = A r(f) (TR10, TR13); non-FAIR output n₁ = (1 − λA) r(1 − f) (TR11; λ = 0 in the core, λ > 0 is E1, the v3 link). Volume M = m (core) or α (E7). | Core and E1 terms; whether agreement as a multiplier on FAIR output is the right reading of "the condition for FAIR AI output". | | |
 | A8 | Admission policies (E3) | 97 to 103 | A share P of AI work follows a policy: with verifiable inputs (share f) it yields output that passes the checks with probability ω; without them it converts (q = 1, S3), falls back to unfiltered work (fb = 1, S1 and S2) or is not done (S3x). Output filter p_out removes non-FAIR output. Conversion transfer T = ν M P q (1 − f). | Each policy reduces to the core when P = 0; S3x reduces AI volume when inputs are scarce. | | |
 | A9 | Adoption of strict use (E8) | 81 to 88 | P = Pmax / (1 + exp(−(v − K)/w)), K = K₀(1 − f)/(1 + βα), v = 1. Quasi-static adoption; w stands for heterogeneity of value and cost across users. | Whether quasi-static adoption is acceptable given the turnover time of the record. | | |
+| A11 | Balancing loops (E2) | 61, 109 to 112, 119 to 120 | B1 makes a fraction ρ(D) of non-FAIR AI output verifiable; B2 adds S → F conversion rising with the deficit; B3 multiplies stewardship cost by (1 + B3 f). All three default to zero, so earlier results are unchanged (checks N01 to N18). | Each reduces to the earlier model at zero; signs make each a balancing loop. | | |
 | A10 | Two communities (E6) | 216 to 238 | Each community follows A1 to A9 with its consumed share f_eff = (1 − x) f_R + x f_W (R) or (1 − y) f_W + y f_R (W) in the response functions and its own share in the balance terms. Shared conversions move records within W (scaled by σ/(1 − σ)); private ones add records to R. | Units of the cross-community transfer; whether consumption is the only coupling that matters. | | |
 
 ## B. Assumptions without a source in the manuscript
@@ -62,6 +63,7 @@ Line numbers refer to `model/virtuous_cycle_model.py` at commit e9d05a9. Source 
 | B7 | Conversion cost-free in E3 and E6 (i to iii) | E3, E6 | Isolates the dynamics; cost enters in E8 | E8 | | |
 | B8 | Quasi-static adoption and logistic spread w | E8 | Simplest form for heterogeneous adoption | w varied 0.02 to 0.3 (register, E8 row) | | |
 | B9 | Coupling of communities only through consumption | E6 | Simplest coupling | Not tested | | |
+| B10 | Balancing loops quasi-static, saturating, with thresholds 0.5 | E2 | Simplest forms; no delays | Two strengths each (register, E2 row) | | |
 
 ## C. Numerical methods
 
@@ -97,6 +99,9 @@ Run `python review/check_numbers.py`. Each line reports PASS or FAIL for one num
 | N16 | E6, minimal push at K(0)/v = 2 | register E6 | 1.25 | | |
 | N17 | Sensitivity, A* at the near-boundary reference | register §5 | 0.15 | | |
 | N18 | Ablation, A* without strict use | register §5 | 0.43 | | |
+| N19 | E2, regulation B1 = 0.5: core m = 4, A = 0.6 | register E2 | 0.938 (single state) | | |
+| N20 | E2, capacity limit B3 = 3: combined A* | register E2 | 0.47 | | |
+| N21 | E2, capacity limit B3 = 3: E8 barrier case | register E2 | 0.057 (verifiable state lost) | | |
 
 Result of `check_numbers.py` (paste the last line):
 

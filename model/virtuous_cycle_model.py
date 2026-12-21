@@ -7,14 +7,14 @@
 # REPOSITORY: https://github.com/easchultes/fair-virtuous-cycle-model
 # CREATED_AT: P/R127
 # DESCRIPTION: Model of the virtuous and vicious cycles in Figure 1 of the Scientific Data commentary
-#   (submitted 14 Nov 2026): pre-registered core plus declared extensions E1, E7, E3, E8 and E6, as recorded in
+#   (submitted 14 Nov 2026): pre-registered core plus declared extensions E1, E7, E3, E8, E6 and E2, as recorded in
 #   Virtuous_cycle_extension_register_v0_1.md. Reproduces the numbers quoted there.
-# VERSION: 0.5 (adds sensitivity and ablation; 0.4 added E6; 0.3 added E8; 0.2 held core, E1, E7, E3)
+# VERSION: 0.6 (adds E2; 0.5 sensitivity and ablation; 0.4 E6; 0.3 E8; 0.2 core, E1, E7, E3)
 # LICENCE: Apache License 2.0
 # FAIA: AI-assisted (Claude Opus 5.5, Anthropic): translation, code and analysis drafted by the AI under the
 #   author's direction; equations and results to be checked by the author.
 # REQUIREMENTS (tested): python 3.13, numpy==2.5.3, scipy==1.18.1
-# USAGE: python virtuous_cycle_model.py [--section core|e1|e7|e3|e8|e6|sensitivity|all]
+# USAGE: python virtuous_cycle_model.py [--section core|e1|e7|e3|e8|e6|sensitivity|e2|all]
 #
 # Parameters are dimensionless and uncalibrated. Results describe structure, not forecasts.
 #
@@ -30,6 +30,11 @@
 #   E8 (L): adoption of S3 is endogenous and quasi-static: among the share Pmax of AI work that
 #           requires auditability, P = Pmax / (1 + exp(-(v - K)/w)), with value v = 1 and conversion
 #           cost K = K0 (1 - f) / (1 + beta alpha)
+#   E2 (I): balancing loops from the CLD analysis (11 Nov), quasi-static and saturating:
+#           B1 regulation: a fraction rho(D) = B1 D^4/(D^4 + Dr^4) of non-FAIR AI output is made verifiable
+#              (provenance requirements triggered by visible slop; marking alone would leave output in S);
+#           B2 market for stewardship: extra S -> F conversion B2 D/(D + Dm) (1 - f);
+#           B3 capacity limit: stewardship cost K -> K (1 + B3 f)
 #   E6 (L): two coupled communities: R (regulated, all AI work under S3 from the start) and W (world,
 #           unfiltered); R draws a share x of its inputs from W, W a share y of its use from R;
 #           converted outside documents become FDOs in W's record (shared) or private copies in R;
@@ -42,7 +47,8 @@ from scipy.optimize import brentq
 
 DEF = dict(kappa=3.0, alpha=1.0, A=0.2, K50=2.0, s=0.1, m=1.0, mu=0.05, theta=0.5, nH=4.0, fam="H",
            lam=0.0, e7=False, P=0.0, q=0, fb=0, omega=1.0, nu=0.5, pout=0.0,
-           e8=False, K0=1.0, beta=1.0, w=0.1, Pmax=0.3)
+           e8=False, K0=1.0, beta=1.0, w=0.1, Pmax=0.3,
+           B1=0.0, Dr=0.5, B2=0.0, Dm=0.5, B3=0.0)
 POLICIES = {"S1": dict(fb=1, q=0, omega=1.0), "S2": dict(fb=1, q=0, omega=0.5),
             "S3": dict(fb=0, q=1, omega=1.0), "S3x": dict(fb=0, q=0, omega=1.0)}
 
@@ -52,7 +58,7 @@ def P_(**kw):
 
 
 def cost(f, p):
-    return (1.0 + p["kappa"] * (1 - f)) / (1.0 + p["alpha"] * p["A"])
+    return (1.0 + p["kappa"] * (1 - f)) / (1.0 + p["alpha"] * p["A"]) * (1 + p["B3"] * f)
 
 
 def psi(K, p):
@@ -101,13 +107,17 @@ def flows(f, p):
     N = M * ((1 - P) * n1 + P * (f * (1 - w) + (1 - f) * (q * (1 - w) + (1 - q) * fb * n1)))
     N *= (1 - p["pout"])
     T = p["nu"] * M * P * q * (1 - f)
+    if p["B1"]:
+        D = 1 - f; rho = p["B1"] * D**4 / (D**4 + p["Dr"]**4)
+        Y, N = Y + rho * N, (1 - rho) * N
     return Y, N, T
 
 
 def rhs(x, p):
     f, u = x
     a = adopt(f, p); Y, N, T = flows(f, p)
-    return np.array([((a - f) + Y * (1 - f) - N * f + T) / u + p["s"] * a * (1 - f) - p["mu"] * f * (1 - f),
+    market = p["B2"] * (1 - f) / (1 - f + p["Dm"]) * (1 - f)
+    return np.array([((a - f) + Y * (1 - f) - N * f + T) / u + p["s"] * a * (1 - f) - p["mu"] * f * (1 - f) + market,
                      1 + Y + N - u - p["mu"] * f * u])
 
 
@@ -297,10 +307,25 @@ def section_sensitivity():
         print(f"  ablation at the {name} reference {ref}:", {k: a_star(ref, **v) for k, v in ablations.items()})
 
 
+E2_CASES = {"none": {}, "B1 0.25": dict(B1=0.25), "B1 0.5": dict(B1=0.5), "B2 0.1": dict(B2=0.1), "B2 0.3": dict(B2=0.3),
+            "B3 1": dict(B3=1.0), "B3 3": dict(B3=3.0)}
+
+
+def section_e2():
+    print("E2: balancing loops. Core (m = 4) equilibria at A = 0.2, 0.6, 1.0; combined A*; E8 barrier (alpha 4, K(0)/v 2)")
+    near = REFERENCES["near boundary"]
+    pb = dict(e7=True, lam=1.0, e8=True, A=0.2, alpha=4.0, K0=10.0, Pmax=0.3, **POLICIES["S3"])
+    for k, kw in E2_CASES.items():
+        core = " | ".join(f"A={A}: {fmt(fixed_points(P_(m=4.0, A=A, **kw), 1201))}" for A in (0.2, 0.6, 1.0))
+        print(f"  {k:8s} core: {core}")
+        print(f"  {'':8s} combined A* = {a_star(near, **kw)}, without strict use {a_star(near, e8=False, P=0.0, **kw)}; "
+              f"E8 barrier: {fmt(fixed_points(P_(**pb, **kw), 1201))}")
+
+
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--section", default="all", choices=["core", "e1", "e7", "e3", "e8", "e6", "sensitivity", "all"])
+    ap = argparse.ArgumentParser(); ap.add_argument("--section", default="all", choices=["core", "e1", "e7", "e3", "e8", "e6", "sensitivity", "e2", "all"])
     a = ap.parse_args()
-    for name, fn in (("core", section_core), ("e1", section_e1), ("e7", section_e7), ("e3", section_e3), ("e8", section_e8), ("e6", section_e6), ("sensitivity", section_sensitivity)):
+    for name, fn in (("core", section_core), ("e1", section_e1), ("e7", section_e7), ("e3", section_e3), ("e8", section_e8), ("e6", section_e6), ("sensitivity", section_sensitivity), ("e2", section_e2)):
         if a.section in (name, "all"):
             fn()
 

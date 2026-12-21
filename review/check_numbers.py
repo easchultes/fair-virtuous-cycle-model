@@ -61,6 +61,9 @@ CHECKS = [
     ("N16", "E6: minimal push length at K(0)/v = 2", lambda: vcm.min_push(2.0), 1.25),
     ("N17", "Sensitivity: A* at the near-boundary reference", lambda: vcm.a_star(vcm.REFERENCES["near boundary"]), 0.15),
     ("N18", "Ablation: A* without strict use (P = 0)", lambda: vcm.a_star(vcm.REFERENCES["near boundary"], e8=False, P=0.0), 0.43),
+    ("N19", "E2: core m = 4, A = 0.6 with B1 = 0.5 (regulation): single state", lambda: eq(vcm.P_(m=4.0, A=0.6, B1=0.5)), [0.938]),
+    ("N20", "E2: combined A* with B3 = 3 (capacity limit)", lambda: vcm.a_star(vcm.REFERENCES["near boundary"], B3=3.0), 0.47),
+    ("N21", "E2: E8 barrier case with B3 = 3: verifiable state lost", lambda: eq(vcm.P_(e7=True, lam=1.0, e8=True, A=0.2, alpha=4.0, K0=10.0, Pmax=0.3, B3=3.0, **S3)), [0.057]),
 ]
 
 
