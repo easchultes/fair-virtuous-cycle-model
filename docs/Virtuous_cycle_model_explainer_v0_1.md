@@ -8,9 +8,9 @@ SESSION: Making MAC FAIR/Article - NSD
 DATE: 2026-12-21
 REPOSITORY: https://github.com/easchultes/fair-virtuous-cycle-model
 SOURCE_SESSION: https://claude.ai/chat/50424baf-2a34-4b68-9830-d281d1adf16c (identifier of the originating chat; access restricted to the author)
-CREATED_AT: P/R143
+CREATED_AT: P/R143 (worked example and prospective costing added at P/R146)
 DESCRIPTION: Explanatory companion to Virtuous_cycle_model_v0_2.md for readers new to the model and without a background in dynamical systems: what was modelled, how to read the results, what they mean and what they do not.
-STATUS: v0.1; sister document to the technical note v0.2 (numbers as at commit e3432b4). Not yet checked by the author.
+STATUS: v0.2 (adds §8, a worked example from MAC with a protocol for measuring conversion cost); sister document to the technical note v0.2 (numbers as at commit e3432b4). Not yet checked by the author.
 LICENCE: text CC BY 4.0.
 FAIA: AI-assisted (Claude Opus 5.5, Anthropic). Drafted by the AI under the author's direction from the technical note; not yet checked by the author.
 -->
@@ -224,7 +224,44 @@ The result about strict use does not depend on threshold-type effects: it holds 
 - **It treats each community as uniform**, apart from the two-community extension, and holds agreement fixed.
 - **It leaves out delays.** Adoption, regulation and markets respond instantly in the model.
 
-## 8. Questions a sceptical reader might ask
+## 8. A worked example: the MAC records, and how conversion cost will be measured
+
+The model's terms can be made concrete with records from the Metabolomics and Analytics Centre (MAC) at Leiden University, published as np-FDOs for the FDO Forum workshop of 9 December 2026 ("FDOs for content, permission and operations"). The description below follows the specification of that demonstration (MCP FAIR Endpoint brief, 3 December 2026); it describes mechanisms, not measurements.
+
+### 8.1 The model's terms in the MAC records
+
+| Model term | In the MAC demonstration |
+|---|---|
+| A verifiable record (counted in f) | A MAC np-FDO record that the MCP FAIR Endpoint admits: it carries the np-FDO marker, is not an example and has not been invalidated. A client recomputes its Trusty URI to confirm it is the record that was signed. 17 such records were live by 3 December. |
+| Labelled, not verifiable | The earlier (2025) MAC records. They are draft nanopublications without the np-FDO marker, so the endpoint does not admit them, although they have not been invalidated. |
+| Strict use | An AI agent connected to the endpoint finds only admitted records (`fep_find_records`), checks what it reads (`fep_resolve`) and is told when a draft does not conform (`fep_validate`). It cannot read the unadmitted records through the endpoint. |
+| Conversion on read | Re-minting a legacy record as an np-FDO that describes the same thing and points back to the old record (`prov:wasRevisionOf`). The old record is kept; nothing is edited. |
+| Shared conversion | The new record is on the public nanopublication network, so every later user, human or agent, can draw on it. |
+| Verifiable is not the same as open | Three MAC records describe restricted data. They are fully verifiable (identity, provenance and conditions of use can be checked), while access to the files themselves stays with the repository that holds them. |
+
+### 8.2 What the example shows and what it does not
+
+The example shows that each mechanism the model assumes exists and works on real research records: a deterministic admission check, an agent restricted to admitted records, conversion that preserves the old record, and verifiability without openness.
+
+It does not show the dynamics. Seventeen records cannot tip a record of any size; there is no adoption decision, no cost and no turnover in the demonstration. Nor does it show that np-FDOs are cheaper than alternatives (§7). It should be read as evidence that the model's assumptions are implementable, not as evidence for the model's conclusions.
+
+### 8.3 Measuring conversion cost prospectively
+
+The quantity the model is most sensitive to, and which the MAC work can supply, is the **cost of conversion**: the effort to turn an unverifiable input into a verifiable record, including the human time to check what was produced. It has not been measured. Reconstructing it from the work done so far would mix one-off set-up (templates, shapes, keys, tests) with the cost per record, which is what the model needs. It will therefore be measured going forward, at the next batch of MAC records.
+
+**What is recorded for each record:**
+
+1. Start and end time of minting, with AI assistance as used in practice.
+2. Human checking time, recorded separately.
+3. Record type, and whether the input already had structured metadata (for example an instrument log) or had to be read from free text.
+4. The outcome: admitted at the first attempt, after correction, or abandoned.
+5. Any set-up work in the same session (new template, new shape), logged separately and excluded from the per-record cost.
+
+**How it enters the model.** The model compares the cost of converting the inputs of one unit of AI work with the value of making that work auditable. For MAC the natural unit is one AI-assisted analysis of a dataset. Its conversion cost is the number of input records it needs times the cost per record; its value is the time saved, or the risk avoided, by having findings that can be traced. The entry condition of §5.5 then reads: adoption begins only if the first analyses cost no more than roughly 1.4 times what their auditability is worth to the user (at the model's reference spread among users). Measuring the cost per record gives one side of this comparison; the value side requires the user's own estimate and is the purpose of the planned pilot (register, decision 4).
+
+**Limits of the measurement.** One expert operator, one research group and one type of data give an order of magnitude, not a calibration. Costs for a first-time user will be higher; costs will fall as templates are reused and as more inputs are already verifiable (the model's fourth reinforcing loop). A second, independent operator would be the first test of how far the number generalises.
+
+## 9. Questions a sceptical reader might ask
 
 **Isn't the tipping point built in?** Partly, and the model says so. Two stable outcomes appear only with threshold-type effects, which is an assumption. The main policy result (strict use by a minority dominates) does not depend on it.
 
@@ -232,9 +269,9 @@ The result about strict use does not depend on threshold-type effects: it holds 
 
 **Why should a share of AI work insist on verifiable inputs?** Because some users cannot use AI otherwise. Where findings must be audited (regulated work, due diligence, clinical decisions), AI output whose sources cannot be traced is of little use. For such users the comparison is not "AI with or without verifiable inputs" but "AI with verifiable inputs, or no AI".
 
-**What would test the model?** Measurements of the quantities it is most sensitive to: how fast the cost of stewardship rises as records lack provenance; what conversion costs per record, with and without AI assistance; and what share of AI use requires auditable results. A pilot that records conversion and audit time separately, over successive reports, would measure the second directly.
+**What would test the model?** Measurements of the quantities it is most sensitive to: how fast the cost of stewardship rises as records lack provenance; what conversion costs per record, with and without AI assistance; and what share of AI use requires auditable results. A pilot that records conversion and audit time separately, over successive reports, would measure the second directly; §8.3 sets out how this begins with the MAC records.
 
-## 9. Glossary
+## 10. Glossary
 
 | Term | Meaning in this model |
 |---|---|
