@@ -10,7 +10,7 @@ SOURCE_SESSION: https://claude.ai/chat/50424baf-2a34-4b68-9830-d281d1adf16c (ide
 CREATED_AT: P/R157
 DESCRIPTION: Record of an independent machine review of commit d2eaacb by GitHub Copilot, with the response to each point and the resulting changes.
 DISPOSITION: commit
-FAIA: review text AIG (GitHub Copilot, model and version not disclosed by the tool); response AAC; activity: Co-Creation; system: Anthropic Claude Opus 5.5
+FAIA: review text AIG (GitHub Copilot, Copilot Fusion; version not shown); response AAC; activity: Co-Creation; system: Anthropic Claude Opus 5.5
 -->
 
 # Machine review: GitHub Copilot, commit d2eaacb
@@ -20,7 +20,7 @@ FAIA: review text AIG (GitHub Copilot, model and version not disclosed by the to
 | Field | Entry |
 |---|---|
 | Name or system identity | GitHub Copilot (chat in the repository) |
-| ORCID or system version | Not disclosed by the tool |
+| ORCID or system version | Copilot Fusion, as shown in the chat interface; version not shown. The interface reports token usage per conversation, which was not recorded for this review. |
 | Commit reviewed | d2eaacb |
 | Date | 22 December 2026 |
 | Method | Reading the repository files and commit metadata; local signature check; no rerun of the model |
