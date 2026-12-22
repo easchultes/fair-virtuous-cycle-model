@@ -34,7 +34,7 @@ The design is set out in `docs/Preregistration_virtuous_cycle_model_v0_2.md`, wr
 | `docs/virtuous_cycle_traceability_v0_1.json` | Traceability table for the core model, machine-readable |
 | `docs/Preregistration_virtuous_cycle_model_v0_2.md` | Design of the study (pre-registration; see its header for status) |
 | `figures/` | Figures referred to in the note and the register, and `make_figures.py`, which regenerates them from the model |
-| `review/` | Review and sign-off template, and `check_numbers.py`, which reruns every number the template cites |
+| `review/` | Review and sign-off template, and `check_numbers.py`, which reruns every number the template cites and the further model numbers cited in the white paper |
 
 ## Reproduce
 
@@ -51,7 +51,7 @@ python figures/make_figures.py          # about four minutes; --only 1 3 for sel
 
 ## Review
 
-Reviewers, human or machine, copy `review/REVIEW_TEMPLATE.md` to `review/REVIEW_<reviewer>_<commit>.md`, fill it in and sign it. Each review attests to one commit. `python review/check_numbers.py` reruns the cited numbers (a few seconds).
+Reviewers, human or machine, copy `review/REVIEW_TEMPLATE.md` to `review/REVIEW_<reviewer>_<commit>.md`, fill it in and sign it. Each review attests to one commit. `python review/check_numbers.py` reruns the cited numbers (about one minute).
 
 ## Licences
 

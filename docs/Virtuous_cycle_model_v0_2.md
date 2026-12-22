@@ -10,7 +10,7 @@ REPOSITORY: https://github.com/easchultes/fair-virtuous-cycle-model
 SOURCE_SESSION: https://claude.ai/chat/50424baf-2a34-4b68-9830-d281d1adf16c (identifier of the originating chat; access restricted to the author)
 CREATED_AT: P/R142
 DESCRIPTION: Consolidated note on the dynamical model of Figure 1 (virtuous and vicious cycles): pre-registered core, declared extensions E1, E7, E3, E8, E6 and E2, combined model, sensitivity and ablation, and what the results do and do not support.
-STATUS: v0.2; supersedes v0.1 (core only), which is kept for the record. Numbers as at commit 925dabc. Not yet checked by the author (review/REVIEW_TEMPLATE.md).
+STATUS: v0.2; supersedes v0.1 (core only), which is kept for the record. Numbers as at commit 925dabc. Corrected 22 Dec 2026 (session Making MAC FAIR/White paper - FAIR AI ecosystems, P/R002 to P/R003): §2.1 item 1, §3.5 and §5 item 6. Not yet checked by the author (review/REVIEW_TEMPLATE.md).
 LICENCE: text CC BY 4.0; code Apache 2.0.
 FAIA: AI-assisted (Claude Opus 5.5, Anthropic). Model, code, computation and drafting by the AI under the author's direction; not yet checked by the author.
 -->
@@ -47,7 +47,7 @@ Each loop is a positive circuit, so the necessary condition for two stable state
 
 ### 2.1 Core results (shown)
 
-1. **Two stable states require threshold-type responses.** In 3,000 random parameter sets per family: sigmoidal 461 bistable (15%), saturating none, linear 3 (all at the corner f = 0, where clipped adoption has a kink). The figure permits two states; it does not imply them.
+1. **Two stable states require threshold-type responses.** In 3,000 random parameter sets per family: sigmoidal 461 bistable (15%), saturating none, linear 3 (all at the corner f = 0, where clipped adoption has a kink). The script for this sample was not kept; a seeded resample with declared ranges (`review/check_numbers.py`, W40) gives 16.4%, none and none. The figure permits two states; it does not imply them.
 2. **The threshold is set by R2 against R3.** Removing either loop removes bistability (m = 4, A = 0.6: full core 0.078, 0.583 (threshold), 0.938; without R2, 0.938 only; without R3, 0.077 only).
 3. **Agreement opens the window but cannot close the slop basin at large AI output.** At m = 1 the bistable window is A ∈ [0.500, 0.645]; at m = 4 it is A ∈ [0.365, 1.000], and the slop state survives full agreement (f = 0.208 at A = 1). In the submitted figure, nothing weakens R2.
 4. **The stated mechanism lies on no loop.** Withdrawal of erroneous verifiable records slightly raises the threshold (0.568, 0.583, 0.622 for μ = 0, 0.05, 0.2). It makes the verifiable state better (less undetected error); it does not move the system towards it.
@@ -114,7 +114,7 @@ A regulated community R (10% of production, all AI work strict) is coupled to th
 
 - R sustains a high share on its own (f_R = 0.86 to 0.99), whatever share of its inputs it draws from W.
 - R alone barely moves W (f_W at most 0.144). W tips only when it draws at least 0.28 (shared conversions) or 0.31 (private) of its use from R: R must be used far beyond its size, as an authoritative source.
-- A **time-limited push** (adoption held at Pmax with conversion free) crosses the E8 barrier if it lasts at least 0.75, 1.25, 2.25, 3.0 and 4.5 turnover times for K(0)/v = 1.6, 2, 3, 4 and 6. A half-strength push, below the critical share, fails. The push must exceed the critical share; its length then grows with the cost gap.
+- A **time-limited push** (adoption held at Pmax with conversion free) crosses the E8 barrier if it lasts at least 0.75, 1.25, 2.25, 3.0 and 4.5 turnover times for K(0)/v = 1.6, 2, 3, 4 and 6. A half-strength push, below the critical share, fails for K(0)/v of 1.7 and above (up to 40 turnover times tested); at 1.6, the lower edge of the barrier, it succeeds after 7 turnover times. Away from that edge the push must exceed the critical share; its length then grows with the cost gap.
 
 ![E6 communities and push](../figures/vc_fig7_E6_communities.png)
 
@@ -172,7 +172,7 @@ Each statement holds within the model and its assumptions (§6).
 3. **Conversion, and sharing what is converted, carry the effect (shown).** Strict inputs without conversion work by starvation; conversion kept private needs a larger committed share.
 4. **Adoption faces an entry condition and a barrier that a push can cross (shown).** A temporary subsidy of conversion suffices if it exceeds the critical share and lasts long enough; the verifiable state then sustains itself.
 5. **Pressure created by slop helps; review capacity hurts (shown, quasi-static).** Regulation requiring provenance and a market for stewardship both lower the agreement needed. A capacity limit is the one mechanism found that can remove the verifiable state. Machine-checkable records reduce the human review load that such a limit represents (argued).
-6. **Agreement is secondary to commitment (shown).** Without strict use, A* is 0.25 to 0.28 higher in every case tested.
+6. **Agreement is secondary to commitment (shown).** Without strict use, A* is 0.25 to 0.40 higher in every case tested: 0.25 to 0.28 near the boundary, with and without balancing loops; 0.37 at the easier reference; and 0.28 to 0.40 over both references with linear or saturating responses.
 
 What the model does not support:
 
@@ -192,7 +192,7 @@ What the model does not support:
 
 ## 7. Reproduction
 
-`model/virtuous_cycle_model.py --section all` reproduces the core and every extension; `figures/make_figures.py` redraws Figures 1 to 9 (about 4 minutes); `review/check_numbers.py` reruns the 21 numbers cited in the review template (about 3 seconds). Requirements are pinned in `requirements.txt`.
+`model/virtuous_cycle_model.py --section all` reproduces the core and every extension; `figures/make_figures.py` redraws Figures 1 to 9 (about 4 minutes); `review/check_numbers.py` reruns the numbers cited in the review template and the white paper (61 checks, about one minute). Requirements are pinned in `requirements.txt`.
 
 ## References
 

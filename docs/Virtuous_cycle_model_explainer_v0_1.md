@@ -10,7 +10,7 @@ REPOSITORY: https://github.com/easchultes/fair-virtuous-cycle-model
 SOURCE_SESSION: https://claude.ai/chat/50424baf-2a34-4b68-9830-d281d1adf16c (identifier of the originating chat; access restricted to the author)
 CREATED_AT: P/R143 (worked example and prospective costing added at P/R146)
 DESCRIPTION: Explanatory companion to Virtuous_cycle_model_v0_2.md for readers new to the model and without a background in dynamical systems: what was modelled, how to read the results, what they mean and what they do not.
-STATUS: v0.2 (adds §8, a worked example from MAC with a protocol for measuring conversion cost); sister document to the technical note v0.2 (numbers as at commit e3432b4). Not yet checked by the author.
+STATUS: v0.2 (adds §8, a worked example from MAC with a protocol for measuring conversion cost); sister document to the technical note v0.2 (numbers as at commit e3432b4). Corrected 22 Dec 2026 (session Making MAC FAIR/White paper - FAIR AI ecosystems, P/R003): §5.6 (half-strength push) and §6 item 6. Not yet checked by the author.
 LICENCE: text CC BY 4.0.
 FAIA: AI-assisted (Claude Opus 5.5, Anthropic). Drafted by the AI under the author's direction from the technical note; not yet checked by the author.
 -->
@@ -185,7 +185,7 @@ Two variations show how such a barrier can be crossed.
 
 **A committed community.** Suppose one community (for example, a regulated sector producing 10% of the record) uses strict inputs for all its AI work. It maintains a largely verifiable record of its own, whatever the rest of the world does. But it barely changes the rest of the world unless the world draws heavily on its records: in the model, at least about 28% of the world's use must come from the committed community. A committed minority must therefore also be an **authoritative source** whose records others rely on far beyond its own size.
 
-**A temporary push.** Suppose strict use is made free for a period (a subsidy of conversion, or a pioneer who bears the cost). If the push is large enough to exceed the share in §5.4, and lasts long enough, the record crosses the barrier and stays verifiable after the push ends. The required duration grows with the cost gap: from under one turnover time when conversion is nearly affordable to several when it is far from it. **A push at half strength fails, however long it lasts.** This is the practical meaning of a threshold: the size of an intervention matters more than its duration.
+**A temporary push.** Suppose strict use is made free for a period (a subsidy of conversion, or a pioneer who bears the cost). If the push is large enough to exceed the share in §5.4, and lasts long enough, the record crosses the barrier and stays verifiable after the push ends. The required duration grows with the cost gap: from under one turnover time when conversion is nearly affordable to several when it is far from it. **A push at half strength fails, except where conversion is already close to affordable**, and there it takes about nine times as long (7 turnover times instead of 0.75). This is the practical meaning of a threshold: away from that edge, the size of an intervention matters more than its duration.
 
 ![Communities and push](../figures/vc_fig7_E6_communities.png)
 
@@ -212,7 +212,7 @@ Putting the extensions together and varying every parameter over a wide range (t
 3. **Conversion, and sharing what is converted, carry the effect.** Filtering and labelling do not accumulate; conversion does.
 4. **There is an adoption barrier, and a temporary push of sufficient size can cross it.** After crossing, the verifiable record sustains itself.
 5. **Pressure from visible problems helps; limited review capacity hurts.** Machine-checkable records reduce the human review that such capacity limits represent (argued, not shown).
-6. **Agreement matters less than commitment.** Without strict use, the agreement needed rises by about a quarter of the full scale (0.25 to 0.28 on a scale from 0 to 1) in every case tested; at the reference setting, from 0.15 to 0.43.
+6. **Agreement matters less than commitment.** Without strict use, the agreement needed rises by between a quarter and two-fifths of the full scale (0.25 to 0.40 on a scale from 0 to 1) in every case tested; at the reference setting, from 0.15 to 0.43.
 
 The result about strict use does not depend on threshold-type effects: it holds with linear effects too. The existence of a tipping point and of the adoption barrier does depend on them.
 
