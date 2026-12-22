@@ -28,7 +28,7 @@ The approach has two tiers (pre-registration, `Preregistration_virtuous_cycle_mo
 1. **Core.** A translation of the submitted figure and text only, with three families of response function (linear, saturating, sigmoidal), because the figure gives signs, not forms.
 2. **Extensions.** Declared one at a time, each traced to its source, each tested for whether a result depends on it.
 
-The state variable is the verifiable share f = F/(F + S) of the record, defined operationally as the share of records that pass the deterministic np-FDO checks with the provenance of their content asserted (register, decision 2a). Labelled content of unknown provenance stays in S. Agreement A acts on interoperability and reuse, not on f.
+The state variable is the verifiable share f = F/(F + S) of the record, defined operationally as the share of records that pass the deterministic npFDO checks with the provenance of their content asserted (register, decision 2a). Labelled content of unknown provenance stays in S. Agreement A acts on interoperability and reuse, not on f.
 
 ## 2. The core model
 
@@ -89,7 +89,7 @@ A share P of AI work follows a policy; the rest is unfiltered. The critical shar
 
 - Conversion on read is what makes strict use effective: S3x works mainly by withholding AI output when verifiable inputs are scarce.
 - Shared conversion matters: at α = 4, A = 0.2 the S3 critical share is 0.24 if converted records stay private (ν = 0) and 0.14 if all enter the shared record (ν = 1).
-- Labelling alone has no dynamic effect in a two-stock model, since labelled content is in S (argued, by construction).
+- Labelling alone has no dynamic effect in a two-stock model, since labelled content is in S (argued, by design).
 
 ![E3 policies](../figures/vc_fig5_E3_policies.png)
 
@@ -132,7 +132,7 @@ Three quasi-static, saturating loops from the November CLD analysis (shown):
 | B3 capacity limit, 1 | 0.064 / 0.721 / 0.853 | 0.29 (0.55) | 0.074 / 0.568 / 0.823 |
 | B3 capacity limit, 3 | 0.049 only | 0.47 (0.75) | 0.057 only |
 
-- B1 (visible slop triggers provenance requirements) and B2 (a market for stewardship that grows with the deficit) raise the slop state, narrow the bistable range and roughly halve A*; B1 at 0.5 dissolves the adoption barrier. Regulation that marks AI origin without sources has no effect, by construction.
+- B1 (visible slop triggers provenance requirements) and B2 (a market for stewardship that grows with the deficit) raise the slop state, narrow the bistable range and roughly halve A*; B1 at 0.5 dissolves the adoption barrier. Regulation that marks AI origin without sources has no effect, by design.
 - B3 (stewardship cost rising with the verifiable share) works the other way: it lowers the verifiable state, raises A* and, when strong, removes the verifiable state.
 - All three respond without delay to today's deficit, which overstates B1 and B2 now.
 
@@ -176,7 +176,7 @@ Each statement holds within the model and its assumptions (§6).
 
 What the model does not support:
 
-- **The FDO as such.** f counts records that pass deterministic checks of identity, sources, provenance and conditions of use. np-FDOs are one implementation; the model does not distinguish them from any other record type that passes the same checks. A case for FDOs specifically rests on whether other implementations can pass those checks at comparable cost, which is outside the model.
+- **The FDO as such.** f counts records that pass deterministic checks of identity, sources, provenance and conditions of use. npFDOs are one implementation; the model does not distinguish them from any other record type that passes the same checks. A case for FDOs specifically rests on whether other implementations can pass those checks at comparable cost, which is outside the model.
 - **Budgets or their size.** The model has no budget variable. It shows the shape a successful intervention must have (above the critical share; long enough for the cost gap), not what it would cost.
 - **Timing or probabilities.** No parameter is calibrated; the present share 0.02 is illustrative.
 

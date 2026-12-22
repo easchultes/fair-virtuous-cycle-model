@@ -25,7 +25,7 @@
 #           fb = 1: fall back to unfiltered work where verifiable inputs are missing (S1, S2)
 #           q  = 1: convert missing inputs (S3); nu records per unit of work enter the shared record
 #           q = fb = 0: work without verifiable inputs is not done (S3x)
-#           omega: probability that policy output passes the np-FDO checks (S2: 0.5, assumption)
+#           omega: probability that policy output passes the npFDO checks (S2: 0.5, assumption)
 #           pout: world-level output filter refusing non-FAIR AI output
 #   E8 (L): adoption of S3 is endogenous and quasi-static: among the share Pmax of AI work that
 #           requires auditability, P = Pmax / (1 + exp(-(v - K)/w)), with value v = 1 and conversion

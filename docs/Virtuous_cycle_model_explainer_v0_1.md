@@ -34,7 +34,7 @@ The question the model answers is therefore modest: **given the structure the co
 
 The model tracks one number, the **verifiable share** (written f). It is the fraction of the record that can be checked, between 0 (nothing) and 1 (everything).
 
-"Checkable" has a precise meaning here, taken from the commentary's Box 1. A record is **verifiable** if a machine can determine its identity, who or what produced it, what sources it was derived from, when, whether AI was involved, and under what conditions it may be reused. Operationally, this means the record passes a fixed set of automatic checks: its identifier resolves, its signature is valid, and the required fields are present and filled in. Nanopublication-based FAIR Digital Objects (np-FDOs) are one way to provide such records.
+"Checkable" has a precise meaning here, taken from the commentary's Box 1. A record is **verifiable** if a machine can determine its identity, who or what produced it, what sources it was derived from, when, whether AI was involved, and under what conditions it may be reused. Operationally, this means the record passes a fixed set of automatic checks: its identifier resolves, its signature is valid, and the required fields are present and filled in. Nanopublication-based FAIR Digital Objects (npFDOs) are one way to provide such records.
 
 Three levels are kept apart:
 
@@ -153,7 +153,7 @@ In the core, more capable AI only makes stewardship cheaper. In practice it also
 
 This is the extension that changes the picture most. Suppose some share of AI work follows a rule about its inputs. Four rules were compared:
 
-- **Strict, with conversion:** use only verifiable inputs; when an input is not verifiable, make it so before use (for example, mint an np-FDO recording what the document is and where it came from). The converted record is then available to everyone.
+- **Strict, with conversion:** use only verifiable inputs; when an input is not verifiable, make it so before use (for example, mint an npFDO recording what the document is and where it came from). The converted record is then available to everyone.
 - **Strict, without conversion:** use only verifiable inputs; if there are none, do not do the work.
 - **Where possible:** prefer verifiable inputs, but use anything when they are lacking, and label the output.
 - **Output filter only:** let AI read anything, but refuse to accept unverifiable output.
@@ -219,23 +219,23 @@ The result about strict use does not depend on threshold-type effects: it holds 
 ## 7. What the model does not say
 
 - **It does not forecast.** No parameter is measured; no dates or probabilities follow.
-- **It does not single out FAIR Digital Objects.** Any record type that passes the same checks counts equally. Whether np-FDOs pass them at lower cost than alternatives is a separate, empirical question.
+- **It does not single out FAIR Digital Objects.** Any record type that passes the same checks counts equally. Whether npFDOs pass them at lower cost than alternatives is a separate, empirical question.
 - **It does not price interventions.** It shows the shape a successful intervention must have (large enough, long enough), not what it costs.
 - **It treats each community as uniform**, apart from the two-community extension, and holds agreement fixed.
 - **It leaves out delays.** Adoption, regulation and markets respond instantly in the model.
 
 ## 8. A worked example: the MAC records, and how conversion cost will be measured
 
-The model's terms can be made concrete with records from the Metabolomics and Analytics Centre (MAC) at Leiden University, published as np-FDOs for the FDO Forum workshop of 9 December 2026 ("FDOs for content, permission and operations"). The description below follows the specification of that demonstration (MCP FAIR Endpoint brief, 3 December 2026); it describes mechanisms, not measurements.
+The model's terms can be made concrete with records from the Metabolomics and Analytics Centre (MAC) at Leiden University, published as npFDOs for the FDO Forum workshop of 9 December 2026 ("FDOs for content, permission and operations"). The description below follows the specification of that demonstration (MCP FAIR Endpoint brief, 3 December 2026); it describes mechanisms, not measurements.
 
 ### 8.1 The model's terms in the MAC records
 
 | Model term | In the MAC demonstration |
 |---|---|
-| A verifiable record (counted in f) | A MAC np-FDO record that the MCP FAIR Endpoint admits: it carries the np-FDO marker, is not an example and has not been invalidated. A client recomputes its Trusty URI to confirm it is the record that was signed. 17 such records were live by 3 December. |
-| Labelled, not verifiable | The earlier (2025) MAC records. They are draft nanopublications without the np-FDO marker, so the endpoint does not admit them, although they have not been invalidated. |
+| A verifiable record (counted in f) | A MAC npFDO record that the MCP FAIR Endpoint admits: it carries the npFDO marker, is not an example and has not been invalidated. A client recomputes its Trusty URI to confirm it is the record that was signed. 17 such records were live by 3 December. |
+| Labelled, not verifiable | The earlier (2025) MAC records. They are draft nanopublications without the npFDO marker, so the endpoint does not admit them, although they have not been invalidated. |
 | Strict use | An AI agent connected to the endpoint finds only admitted records (`fep_find_records`), checks what it reads (`fep_resolve`) and is told when a draft does not conform (`fep_validate`). It cannot read the unadmitted records through the endpoint. |
-| Conversion on read | Re-minting a legacy record as an np-FDO that describes the same thing and points back to the old record (`prov:wasRevisionOf`). The old record is kept; nothing is edited. |
+| Conversion on read | Re-minting a legacy record as an npFDO that describes the same thing and points back to the old record (`prov:wasRevisionOf`). The old record is kept; nothing is edited. |
 | Shared conversion | The new record is on the public nanopublication network, so every later user, human or agent, can draw on it. |
 | Verifiable is not the same as open | Three MAC records describe restricted data. They are fully verifiable (identity, provenance and conditions of use can be checked), while access to the files themselves stays with the repository that holds them. |
 
@@ -243,7 +243,7 @@ The model's terms can be made concrete with records from the Metabolomics and An
 
 The example shows that each mechanism the model assumes exists and works on real research records: a deterministic admission check, an agent restricted to admitted records, conversion that preserves the old record, and verifiability without openness.
 
-It does not show the dynamics. Seventeen records cannot tip a record of any size; there is no adoption decision, no cost and no turnover in the demonstration. Nor does it show that np-FDOs are cheaper than alternatives (§7). It should be read as evidence that the model's assumptions are implementable, not as evidence for the model's conclusions.
+It does not show the dynamics. Seventeen records cannot tip a record of any size; there is no adoption decision, no cost and no turnover in the demonstration. Nor does it show that npFDOs are cheaper than alternatives (§7). It should be read as evidence that the model's assumptions are implementable, not as evidence for the model's conclusions.
 
 ### 8.3 Measuring conversion cost prospectively
 
