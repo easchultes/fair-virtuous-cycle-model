@@ -10,7 +10,7 @@ REPOSITORY: https://github.com/easchultes/fair-virtuous-cycle-model
 SOURCE_SESSION: https://claude.ai/chat/50424baf-2a34-4b68-9830-d281d1adf16c (identifier of the originating chat; access restricted to the author)
 CREATED_AT: P/R142
 DESCRIPTION: Consolidated note on the dynamical model of Figure 1 (virtuous and vicious cycles): pre-registered core, declared extensions E1, E7, E3, E8, E6 and E2, combined model, sensitivity and ablation, and what the results do and do not support.
-STATUS: v0.2; supersedes v0.1 (core only), which is kept for the record. Numbers as at commit 925dabc. Corrected 22 Dec 2026 (session Making MAC FAIR/White paper - FAIR AI ecosystems, P/R002 to P/R003): §2.1 item 1, §3.5 and §5 item 6. Not yet checked by the author (review/REVIEW_TEMPLATE.md).
+STATUS: v0.2; supersedes v0.1 (core only), which is kept for the record. Numbers as at commit 925dabc. Corrected 22 Dec 2026 (session Making MAC FAIR/White paper - FAIR AI ecosystems, P/R002 to P/R008): §2.1 item 1, §3.5, §5 items 2 and 6, reference 1. Not yet checked by the author (review/REVIEW_TEMPLATE.md).
 LICENCE: text CC BY 4.0; code Apache 2.0.
 FAIA: AI-assisted (Claude Opus 5.5, Anthropic). Model, code, computation and drafting by the AI under the author's direction; not yet checked by the author.
 -->
@@ -168,7 +168,7 @@ Figure 8. Sensitivity of A* to each parameter, and ablation of model elements.
 Each statement holds within the model and its assumptions (§6).
 
 1. **The virtuous cycle is reachable, but the submitted figure alone does not show it (shown).** In the core, the slop state persists at large AI output whatever the agreement. A route to the verifiable state needs a mechanism the submitted figure lacks: either agreement that weakens non-FAIR output (E1), or, far more strongly, a share of AI work that admits only verifiable inputs and converts the rest on read (E3).
-2. **What is required is complete commitment by a minority, not universal commitment (shown).** Strict use by 17% to 42% of AI work tips the system at A = 0.2 (α = 4 and 1); a regulated community of 10% sustains itself and tips the world if the world draws at least 28% of its use from it. Partial measures do much less: verifiable inputs where possible (S1), an output filter alone, or labelling.
+2. **Strict commitment needs far fewer adopters than softer rules, and with some agreement a minority suffices (shown).** Strict use by 17% to 42% of AI work tips the system at A = 0.2 (α = 4 and 1), and by 2% to 14% at A = 0.4. Without any agreement (A = 0) it takes 36% to 62%, so a minority is not always enough; a regulated community of 10% sustains itself and tips the world if the world draws at least 28% of its use from it. Partial measures need larger shares or never suffice at A = 0.2: verifiable inputs where possible (S1) needs 56% at α = 4 and fails at α = 1, an output filter alone needs 78% or fails, and labelling has no effect by design.
 3. **Conversion, and sharing what is converted, carry the effect (shown).** Strict inputs without conversion work by starvation; conversion kept private needs a larger committed share.
 4. **Adoption faces an entry condition and a barrier that a push can cross (shown).** A temporary subsidy of conversion suffices if it exceeds the critical share and lasts long enough; the verifiable state then sustains itself.
 5. **Pressure created by slop helps; review capacity hurts (shown, quasi-static).** Regulation requiring provenance and a market for stewardship both lower the agreement needed. A capacity limit is the one mechanism found that can remove the verifiable state. Machine-checkable records reduce the human review load that such a limit represents (argued).
@@ -196,7 +196,7 @@ What the model does not support:
 
 ## References
 
-1. Thomas, R. On the relation between the logical structure of systems and their ability to generate multiple steady states or sustained oscillations. Book chapter, pp. 180–193 (Springer, 1981; volume title to be confirmed from the DOI record). https://doi.org/10.1007/978-3-642-81703-8_24
+1. Thomas, R. On the relation between the logical structure of systems and their ability to generate multiple steady states or sustained oscillations. *Springer Series in Synergetics* **9**, 180–193 (1981). https://doi.org/10.1007/978-3-642-81703-8_24
 2. Plahte, E., Mestl, T. & Omholt, S. W. Feedback loops, stability and multistationarity in dynamical systems. *J. Biol. Syst.* **3**, 409–413 (1995). https://doi.org/10.1142/S0218339095000381
 3. Snoussi, E. H. Necessary conditions for multistationarity and stable periodicity. *J. Biol. Syst.* **6**, 3–9 (1998). https://doi.org/10.1142/S0218339098000042
 4. Gouzé, J.-L. Positive and negative circuits in dynamical systems. *J. Biol. Syst.* **6**, 11–15 (1998). https://doi.org/10.1142/S0218339098000054

@@ -10,7 +10,7 @@ REPOSITORY: https://github.com/easchultes/fair-virtuous-cycle-model
 SOURCE_SESSION: https://claude.ai/chat/50424baf-2a34-4b68-9830-d281d1adf16c (identifier of the originating chat; access restricted to the author)
 CREATED_AT: P/R143 (worked example and prospective costing added at P/R146)
 DESCRIPTION: Explanatory companion to Virtuous_cycle_model_v0_2.md for readers new to the model and without a background in dynamical systems: what was modelled, how to read the results, what they mean and what they do not.
-STATUS: v0.2 (adds §8, a worked example from MAC with a protocol for measuring conversion cost); sister document to the technical note v0.2 (numbers as at commit e3432b4). Corrected 22 Dec 2026 (session Making MAC FAIR/White paper - FAIR AI ecosystems, P/R003): §5.6 (half-strength push) and §6 item 6. Not yet checked by the author.
+STATUS: v0.2 (adds §8, a worked example from MAC with a protocol for measuring conversion cost); sister document to the technical note v0.2 (numbers as at commit e3432b4). Corrected 22 Dec 2026 (session Making MAC FAIR/White paper - FAIR AI ecosystems, P/R003 to P/R008): §5.6 (half-strength push) and §6 items 2 and 6. Not yet checked by the author.
 LICENCE: text CC BY 4.0.
 FAIA: AI-assisted (Claude Opus 5.5, Anthropic). Drafted by the AI under the author's direction from the technical note; not yet checked by the author.
 -->
@@ -208,7 +208,7 @@ The first two roughly halve the agreement needed. The third can more than triple
 Putting the extensions together and varying every parameter over a wide range (technical note, §4), six statements hold within the model:
 
 1. **The virtuous cycle is reachable, but not by the mechanisms in the submitted diagram alone.** Something must weaken the slop loop or connect verifiability to what AI reads.
-2. **What is needed is complete commitment by a minority, not partial commitment by everyone.** A minority of AI work that insists on verifiable inputs and converts the rest tips the record. Softer rules adopted widely do much less.
+2. **Strict commitment needs far fewer adopters than softer rules.** Where there is some agreement, a minority of AI work that insists on verifiable inputs and converts the rest tips the record. Without any agreement it can take a majority (up to 62% when AI capability is low). At low agreement, the softer rules need more than half of AI work or do not work at all.
 3. **Conversion, and sharing what is converted, carry the effect.** Filtering and labelling do not accumulate; conversion does.
 4. **There is an adoption barrier, and a temporary push of sufficient size can cross it.** After crossing, the verifiable record sustains itself.
 5. **Pressure from visible problems helps; limited review capacity hurts.** Machine-checkable records reduce the human review that such capacity limits represent (argued, not shown).
