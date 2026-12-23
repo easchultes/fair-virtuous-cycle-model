@@ -5,7 +5,7 @@ SPDX-License-Identifier: CC-BY-4.0
 
 # Disclosure of AI use
 
-**System.** Claude Opus 5.5 (Anthropic), used in conversation under the author's direction. From 22 December 2026 (white paper session), Claude Opus 5.6: extended number checks (W series) and corrections to the note, the guide and the register.
+**System.** Claude Opus 5.5 (Anthropic), used in conversation under the author's direction. From 22 December 2026 (white paper session), Claude Opus 5.6: extension E5 (declared, coded and run), extended number checks (W series) and corrections to the note, the guide and the register.
 
 **What the AI did:**
 - translated the causal loop diagram into equations;

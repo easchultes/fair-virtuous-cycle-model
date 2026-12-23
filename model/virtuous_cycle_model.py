@@ -7,14 +7,15 @@
 # REPOSITORY: https://github.com/easchultes/fair-virtuous-cycle-model
 # CREATED_AT: P/R127
 # DESCRIPTION: Model of the virtuous and vicious cycles in Figure 1 of the Scientific Data commentary
-#   (submitted 14 Nov 2026): pre-registered core plus declared extensions E1, E7, E3, E8, E6 and E2, as recorded in
+#   (submitted 14 Nov 2026): pre-registered core plus declared extensions E1, E7, E3, E8, E6, E2 and E5, as recorded in
 #   Virtuous_cycle_extension_register_v0_1.md. Reproduces the numbers quoted there.
-# VERSION: 0.6 (adds E2; 0.5 sensitivity and ablation; 0.4 E6; 0.3 E8; 0.2 core, E1, E7, E3)
+# UPDATED: 2026-12-23, session Making MAC FAIR/White paper - FAIR AI ecosystems, P/R013 (E5 added, Claude Opus 5.6)
+# VERSION: 0.7 (adds E5; 0.6 E2; 0.5 sensitivity and ablation; 0.4 E6; 0.3 E8; 0.2 core, E1, E7, E3)
 # LICENCE: Apache License 2.0
 # FAIA: AI-assisted (Claude Opus 5.5, Anthropic): translation, code and analysis drafted by the AI under the
 #   author's direction; equations and results to be checked by the author.
 # REQUIREMENTS (tested): python 3.13, numpy==2.5.3, scipy==1.18.1
-# USAGE: python virtuous_cycle_model.py [--section core|e1|e7|e3|e8|e6|sensitivity|e2|all]
+# USAGE: python virtuous_cycle_model.py [--section core|e1|e7|e3|e8|e6|sensitivity|e2|e5|all]
 #
 # Parameters are dimensionless and uncalibrated. Results describe structure, not forecasts.
 #
@@ -40,6 +41,9 @@
 #           converted outside documents become FDOs in W's record (shared) or private copies in R;
 #           sigma is R's share of total production. Also: a time-limited push (adoption held at Pmax,
 #           conversion free) in a single world with E8 adoption
+#   E5 (L): unverifiable stock split into marked AI output M and unmarked content U; ell effective marking,
+#           phi share of ordinary AI work that ignores marked content, rho extra removal of marked content
+#           (declared in docs/Declaration_E5_filtering_marked_content_v0_1.md before it was run)
 import argparse
 import numpy as np
 from scipy.integrate import solve_ivp
@@ -322,10 +326,75 @@ def section_e2():
               f"E8 barrier: {fmt(fixed_points(P_(**pb, **kw), 1201))}")
 
 
+def end_state_e5(p, start=(0.02, 0.98, 0.0), T=2000.0, dt=0.1):
+    """E5: (f, g, u) after a long run with marked (M) and unmarked (U) unverifiable stocks; parameters may be arrays.
+
+    ell: effective marking of unverifiable AI output; phi: share of ordinary AI work that ignores marked content
+    (its responses use the visible share g = F/(F + U)); rho: extra removal rate of marked content.
+    Declared before it was run: docs/Declaration_E5_filtering_marked_content_v0_1.md.
+    """
+    q = {**dict(ell=0.0, phi=0.0, rho=0.0), **p}
+    shape = np.broadcast(*[np.asarray(v) for k, v in q.items() if k != "fam"]).shape
+    x = np.stack([np.full(shape, v, float) for v in start])
+    ell, phi, rho, A, mu, s = (q[k] for k in ("ell", "phi", "rho", "A", "mu", "s"))
+    M_ai = q["alpha"] if q["e7"] else q["m"]
+
+    def d(x):
+        F, U, M = x; S = np.maximum(U + M, 1e-12); f = F / (F + S); g = F / np.maximum(F + U, 1e-12)
+        P = adoption(f, q) if q["e8"] else q["P"]
+        y1 = A * ((1 - phi) * resp(f, q) + phi * resp(g, q))
+        n1 = (1 - q["lam"] * A) * ((1 - phi) * resp(1 - f, q) + phi * resp(1 - g, q))
+        Y = M_ai * ((1 - P) * y1 + P)                     # strict use with conversion (S3)
+        N = M_ai * (1 - P) * n1
+        a = adopt(f, q); out = q["nu"] * M_ai * P * (1 - f) + s * a * S
+        return np.stack([a + Y + out - (1 + mu) * F, (1 - a) + (1 - ell) * N - out * U / S - U,
+                         ell * N - out * M / S - (1 + rho) * M])
+
+    for i in range(int(T / dt)):
+        k1 = d(x)
+        if i % 100 == 0 and np.abs(k1).max() < 1e-9:      # at rest everywhere; near a threshold the run goes on to T
+            break
+        k2 = d(x + dt / 2 * k1); k3 = d(x + dt / 2 * k2); k4 = d(x + dt * k3)
+        x = np.maximum(x + dt / 6 * (k1 + 2 * k2 + 2 * k3 + k4), 0)
+    F, U, M = x
+    return F / (F + U + M), F / (F + U), F + U + M
+
+
+def crit_e5(key, **kw):
+    """Least value of key (0.01 grid on 0 to 1) for which the system tips from f = 0.02; None if it never does."""
+    grid = np.linspace(0, 1, 101)
+    f = end_state_e5(P_(**{**dict(e7=True, lam=1.0), **kw, key: grid}))[0]
+    return round(float(grid[f > 0.5][0]), 2) if (f > 0.5).any() else None
+
+
+E5_CASES = {"none": {}, "phi 0.3": dict(ell=1.0, phi=0.3), "phi 1": dict(ell=1.0, phi=1.0),
+            "phi 1, rho 3": dict(ell=1.0, phi=1.0, rho=3.0)}
+
+
+def a_star_e5(ref, strict=True, **kw):
+    base = {**dict(e7=True, lam=1.0, nu=0.5), **ref, **(dict(e8=True, Pmax=0.3, w=0.1) if strict else dict(P=0.0)), **kw}
+    return crit_e5("A", **base)
+
+
+def section_e5():
+    print("E5 (filtering of marked AI content; base E1 lam = 1 + E7), from f = 0.02")
+    for al in (1.0, 4.0):
+        print(f"  alpha = {al:g}: strict use without marking, critical P at A = 0.2: {crit_e5('P', alpha=al, A=0.2)}")
+        for A in (0.0, 0.2, 0.4):
+            alone = {"filter": crit_e5("ell", alpha=al, A=A, phi=1.0)}
+            alone.update({f"removal {r:g}": crit_e5("ell", alpha=al, A=A, rho=r) for r in (1.0, 3.0, 10.0)})
+            strict = {f"ell {l:g}, rho {r:g}": crit_e5("P", alpha=al, A=A, ell=l, phi=1.0, rho=r) for l in (0.5, 1.0) for r in (0.0, 3.0)}
+            print(f"    A = {A}: critical ell alone {alone} | critical P of strict use {strict}")
+    for fam in "HLM":
+        for name, ref in REFERENCES.items():
+            print(f"  A*, responses {fam}, {name}:", {k: dict(alone=a_star_e5(ref, False, fam=fam, **c), with_strict_use=a_star_e5(ref, True, fam=fam, **c))
+                                                       for k, c in E5_CASES.items()})
+
+
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("--section", default="all", choices=["core", "e1", "e7", "e3", "e8", "e6", "sensitivity", "e2", "all"])
+    ap = argparse.ArgumentParser(); ap.add_argument("--section", default="all", choices=["core", "e1", "e7", "e3", "e8", "e6", "sensitivity", "e2", "e5", "all"])
     a = ap.parse_args()
-    for name, fn in (("core", section_core), ("e1", section_e1), ("e7", section_e7), ("e3", section_e3), ("e8", section_e8), ("e6", section_e6), ("sensitivity", section_sensitivity), ("e2", section_e2)):
+    for name, fn in (("core", section_core), ("e1", section_e1), ("e7", section_e7), ("e3", section_e3), ("e8", section_e8), ("e6", section_e6), ("sensitivity", section_sensitivity), ("e2", section_e2), ("e5", section_e5)):
         if a.section in (name, "all"):
             fn()
 

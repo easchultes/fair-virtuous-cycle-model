@@ -158,7 +158,7 @@ This is the extension that changes the picture most. Suppose some share of AI wo
 - **Where possible:** prefer verifiable inputs, but use anything when they are lacking, and label the output.
 - **Output filter only:** let AI read anything, but refuse to accept unverifiable output.
 
-The result is clear. **Strict use with conversion tips the record when a minority of AI work adopts it**: at low agreement, between about one-sixth and two-fifths of AI work, depending on AI capability. The other rules need far larger shares or do not work at all. Strict use without conversion works mainly by stopping AI work, which is costly. Labelling has no effect on the verifiable share by definition, since labelled records are still unverifiable.
+The result is clear. **Strict use with conversion tips the record when a minority of AI work adopts it**: at low agreement, between about one-sixth and two-fifths of AI work, depending on AI capability. The other rules need far larger shares or do not work at all. Strict use without conversion works mainly by stopping AI work, which is costly. A label does not make a record verifiable, so labelling changes nothing unless the labels are used. If AI work ignores labelled content, labels do help, but less than strict use (extension E5 in the register).
 
 The mechanism is simple once stated. Each strict user who converts an input adds a verifiable record that every later user can draw on. Conversion is cumulative and shared; filtering and labelling are not. Keeping converted records private weakens the effect (the required share rises from 0.14 to 0.24 in one setting).
 
@@ -193,7 +193,7 @@ Two variations show how such a barrier can be crossed.
 
 Finally, three balancing loops were added, each a response to the state of the record:
 
-- **Regulation:** as unverifiable output becomes a visible problem, rules require AI output to name its sources. This helps. Rules that only require AI output to be marked as AI-generated do not, since a marked record is still uncheckable.
+- **Regulation:** as unverifiable output becomes a visible problem, rules require AI output to name its sources. This helps. Rules that only require AI output to be marked as AI-generated help only where marked content is then filtered out (extension E5 in the register), since a marked record is still uncheckable.
 - **A market for stewardship:** as the problem grows, services that convert records become profitable. This also helps.
 - **A limit on review capacity:** as the verifiable record grows, so does the work of checking it, and stewardship becomes more expensive. This hurts, and is the only mechanism found in the model that can remove the verifiable outcome altogether.
 
@@ -212,7 +212,7 @@ Putting the extensions together and varying every parameter over a wide range (t
 3. **Conversion, and sharing what is converted, carry the effect.** Filtering and labelling do not accumulate; conversion does.
 4. **There is an adoption barrier, and a temporary push of sufficient size can cross it.** After crossing, the verifiable record sustains itself.
 5. **Pressure from visible problems helps; limited review capacity hurts.** Machine-checkable records reduce the human review that such capacity limits represent (argued, not shown).
-6. **Agreement matters less than commitment.** Without strict use, the agreement needed rises by between a quarter and two-fifths of the full scale (0.25 to 0.40 on a scale from 0 to 1) in every case tested; at the reference setting, from 0.15 to 0.43.
+6. **Agreement matters less than commitment.** Without strict use, the agreement needed rises by between a quarter and two-fifths of the full scale (0.25 to 0.40 on a scale from 0 to 1) in every case tested without filtering of marked content, and by 0.15 to 0.37 with it (extension E5); at the reference setting, from 0.15 to 0.43.
 
 The result about strict use does not depend on threshold-type effects: it holds with linear effects too. The existence of a tipping point and of the adoption barrier does depend on them.
 

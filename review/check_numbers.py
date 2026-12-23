@@ -6,11 +6,11 @@
 # SESSION: Making MAC FAIR/Article - NSD
 # REPOSITORY: https://github.com/easchultes/fair-virtuous-cycle-model
 # CREATED_AT: P/R139
-# UPDATED: 2026-12-22, session Making MAC FAIR/White paper - FAIR AI ecosystems, P/R002 (W checks added)
+# UPDATED: 2026-12-22, session Making MAC FAIR/White paper - FAIR AI ecosystems, P/R002 (W checks added); 2026-12-23, P/R013 (W41 to W50, E5)
 # DESCRIPTION: Reruns the numbers cited in review/REVIEW_TEMPLATE.md (part D; checks N) and the further model
 #   numbers cited in the white paper (checks W), and reports PASS or FAIL for each.
 # FAIA: AAC; activity: Co-Creation; system: Anthropic Claude Opus 5.5 (N checks), Claude Opus 5.6 (W checks)
-# USAGE: python review/check_numbers.py            (about one minute)
+# USAGE: python review/check_numbers.py            (about two minutes)
 import importlib.util
 import pathlib
 import sys
@@ -97,6 +97,12 @@ def sampled_bistable(n=3000, seed=20261222):
     return out
 
 
+def e5_rise():
+    v = [vcm.a_star_e5(r, False, fam=f, **k) - vcm.a_star_e5(r, True, fam=f, **k)
+         for f in "HLM" for r in (NEAR, EASY) for n, k in vcm.E5_CASES.items() if n != "none"]
+    return [round(min(v), 2), round(max(v), 2)]
+
+
 CHECKS = [
     ("N01", "core, m = 4, A = 0.6: equilibria", lambda: eq(vcm.P_(m=4.0, A=0.6)), [0.078, 0.583, 0.938]),
     ("N02", "core, m = 4, A = 1: slop state survives full agreement", lambda: eq(vcm.P_(m=4.0, A=1.0)), [0.208, 0.328, 0.999]),
@@ -159,6 +165,16 @@ CHECKS = [
     ("W38", "E7 with E1, saturating volume m = alpha/(1 + alpha/5): least A at alpha = 5, 20", lambda: [least_A_verifiable_only(lam=1.0, alpha=a, m=a / (1 + a / 5)) for a in (5.0, 20.0)], [0.36, 0.40]),
     ("W39", "E3: critical share of S3 below that of every other rule at A = 0.2 (alpha = 1, 4)", lambda: [min(x for x in (share("S3x", a, 0.2), share("S1", a, 0.2), out_filter(a, 0.2)) if x is not None) - share("S3", a, 0.2) > 0 for a in (1.0, 4.0)] == [True, True] and 1.0, 1.0),
     ("W40", "Core, 3,000 random parameter sets: % bistable, sigmoidal, linear, saturating", sampled_bistable, SAMPLED),
+    ("W41", "E5 check: no marking recovers the E3 critical shares (alpha = 1, 4; A = 0.2)", lambda: [vcm.crit_e5("P", alpha=a, A=0.2) for a in (1.0, 4.0)], [0.42, 0.17]),
+    ("W42", "E5: filtering alone at alpha = 1, A = 0.4, all output marked and all work filtering (never)", lambda: vcm.crit_e5("ell", alpha=1.0, A=0.4, phi=1.0), None),
+    ("W43", "E5: critical marking, filtering alone, alpha = 4, A = 0.2 and 0.4", lambda: [vcm.crit_e5("ell", alpha=4.0, A=A, phi=1.0) for A in (0.2, 0.4)], [0.87, 0.11]),
+    ("W44", "E5: critical marking, removal alone (rho = 10), alpha = 4, A = 0.2 and 0.4", lambda: [vcm.crit_e5("ell", alpha=4.0, A=A, rho=10.0) for A in (0.2, 0.4)], [0.86, 0.13]),
+    ("W45", "E5: critical share of strict use with full marking and filtering, A = 0.2, alpha = 1, 4", lambda: [vcm.crit_e5("P", alpha=a, A=0.2, ell=1.0, phi=1.0) for a in (1.0, 4.0)], [0.38, 0.0]),
+    ("W46", "E5: A* without strict use, near boundary (none; phi 0.3; phi 1; phi 1 and rho 3)", lambda: [vcm.a_star_e5(NEAR, False, **k) for k in vcm.E5_CASES.values()], [0.43, 0.37, 0.29, 0.25]),
+    ("W47", "E5: A* without strict use, easier (same cases)", lambda: [vcm.a_star_e5(EASY, False, **k) for k in vcm.E5_CASES.values()], [0.43, 0.31, 0.19, 0.15]),
+    ("W48", "E5: A* with strict use, near boundary and easier (same cases)", lambda: [vcm.a_star_e5(r, True, **k) for r in (NEAR, EASY) for k in vcm.E5_CASES.values()], [0.15, 0.12, 0.08, 0.01, 0.06, 0.02, 0.0, 0.0]),
+    ("W49", "E5: A* at its strongest without strict use, linear and saturating (near boundary, easier)", lambda: [vcm.a_star_e5(r, False, fam=f, **vcm.E5_CASES["phi 1, rho 3"]) for f in "LM" for r in (NEAR, EASY)], [0.31, 0.21, 0.31, 0.23]),
+    ("W50", "E5: rise in A* without strict use where marked content is filtered, least and greatest over cases, shapes and references", e5_rise, [0.15, 0.37]),
 ]
 
 

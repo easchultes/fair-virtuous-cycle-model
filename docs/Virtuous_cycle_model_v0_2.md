@@ -89,7 +89,7 @@ A share P of AI work follows a policy; the rest is unfiltered. The critical shar
 
 - Conversion on read is what makes strict use effective: S3x works mainly by withholding AI output when verifiable inputs are scarce.
 - Shared conversion matters: at α = 4, A = 0.2 the S3 critical share is 0.24 if converted records stay private (ν = 0) and 0.14 if all enter the shared record (ν = 1).
-- Labelling alone has no dynamic effect in a two-stock model, since labelled content is in S (argued, by design).
+- Labelling alone has no dynamic effect in a two-stock model, since labelled content is in S (argued, by design). Labels that are used to filter do have one: see extension E5 in the register (23 Dec).
 
 ![E3 policies](../figures/vc_fig5_E3_policies.png)
 
@@ -132,7 +132,7 @@ Three quasi-static, saturating loops from the November CLD analysis (shown):
 | B3 capacity limit, 1 | 0.064 / 0.721 / 0.853 | 0.29 (0.55) | 0.074 / 0.568 / 0.823 |
 | B3 capacity limit, 3 | 0.049 only | 0.47 (0.75) | 0.057 only |
 
-- B1 (visible slop triggers provenance requirements) and B2 (a market for stewardship that grows with the deficit) raise the slop state, narrow the bistable range and roughly halve A*; B1 at 0.5 dissolves the adoption barrier. Regulation that marks AI origin without sources has no effect, by design.
+- B1 (visible slop triggers provenance requirements) and B2 (a market for stewardship that grows with the deficit) raise the slop state, narrow the bistable range and roughly halve A*; B1 at 0.5 dissolves the adoption barrier. Regulation that marks AI origin without sources has no effect here, by design; its effect through filtering is tested in E5 (register, section 5, item 9).
 - B3 (stewardship cost rising with the verifiable share) works the other way: it lowers the verifiable state, raises A* and, when strong, removes the verifiable state.
 - All three respond without delay to today's deficit, which overstates B1 and B2 now.
 
@@ -172,7 +172,7 @@ Each statement holds within the model and its assumptions (§6).
 3. **Conversion, and sharing what is converted, carry the effect (shown).** Strict inputs without conversion work by starvation; conversion kept private needs a larger committed share.
 4. **Adoption faces an entry condition and a barrier that a push can cross (shown).** A temporary subsidy of conversion suffices if it exceeds the critical share and lasts long enough; the verifiable state then sustains itself.
 5. **Pressure created by slop helps; review capacity hurts (shown, quasi-static).** Regulation requiring provenance and a market for stewardship both lower the agreement needed. A capacity limit is the one mechanism found that can remove the verifiable state. Machine-checkable records reduce the human review load that such a limit represents (argued).
-6. **Agreement is secondary to commitment (shown).** Without strict use, A* is 0.25 to 0.40 higher in every case tested: 0.25 to 0.28 near the boundary, with and without balancing loops; 0.37 at the easier reference; and 0.28 to 0.40 over both references with linear or saturating responses.
+6. **Agreement is secondary to commitment (shown).** Without strict use, A* is 0.25 to 0.40 higher in every case tested: 0.25 to 0.28 near the boundary, with and without balancing loops; 0.37 at the easier reference; and 0.28 to 0.40 over both references with linear or saturating responses. This holds without filtering of marked content; where marked content is filtered (E5, 23 Dec), the rise is 0.15 to 0.37.
 
 What the model does not support:
 
@@ -188,11 +188,11 @@ What the model does not support:
 - Conversion is cost-free in E3 and E6; its cost enters only through E8.
 - Output volume grows linearly with capability (E7); the high-capability penalty disappears with saturating volume.
 - Coupling between communities is through consumption only.
-- Candidate extensions not yet run: E5 (filtering asymmetry), E4 (minting cost decreasing with model quality), E9 (metadata ladder), E10 (agreement split into publication and convergence).
+- Candidate extensions not yet run: E4 (minting cost decreasing with model quality), E9 (metadata ladder), E10 (agreement split into publication and convergence).
 
 ## 7. Reproduction
 
-`model/virtuous_cycle_model.py --section all` reproduces the core and every extension; `figures/make_figures.py` redraws Figures 1 to 9 (about 4 minutes); `review/check_numbers.py` reruns the numbers cited in the review template and the white paper (61 checks, about one minute). Requirements are pinned in `requirements.txt`.
+`model/virtuous_cycle_model.py --section all` reproduces the core and every extension; `figures/make_figures.py` redraws Figures 1 to 9 (about 4 minutes); `review/check_numbers.py` reruns the numbers cited in the review template and the white paper (71 checks, about two minutes). Requirements are pinned in `requirements.txt`.
 
 ## References
 

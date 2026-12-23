@@ -103,7 +103,7 @@ Run `python review/check_numbers.py`. Each line reports PASS or FAIL for one num
 | N20 | E2, capacity limit B3 = 3: combined A* | register E2 | 0.47 | | |
 | N21 | E2, capacity limit B3 = 3: E8 barrier case | register E2 | 0.057 (verifiable state lost) | | |
 
-The script also runs checks W01 to W40: further model numbers cited in the white paper, described in the script.
+The script also runs checks W01 to W50: further model numbers cited in the white paper, and extension E5, described in the script.
 
 Result of `check_numbers.py` (paste the last line):
 
